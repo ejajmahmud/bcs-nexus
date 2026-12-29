@@ -1,12 +1,12 @@
 // Each cache contains one complete, self-consistent study edition.
-const version='nexus-public-6a04c2ba51cc71'
-const assets=["LUCIDE-LICENSE.txt","app.css","app.js","bank.js","checks.js","icons.js","index.html","nexus-192.png","nexus-512.png","offline.js","plan.js","previous.js","reader.js","review.js","site.webmanifest","study.js"]
+const version='nexus-public-a573132a7a2ba4'
+const assets=["LUCIDE-LICENSE.txt","app.css","app.js","bank.js","checks.js","icons.js","index.html","nexus-192.png","nexus-512.png","offline.js","plan.js","previous.js","reader.js","review.js","site.webmanifest","study.html","study.js"]
 const scoped=path=>new URL(path,self.registration.scope).href
 const known=new Set(assets.map(scoped))
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(version).then(cache=>cache.addAll(
     assets.map(file=>new Request(scoped(file), {cache:'reload'}))
-  )))
+  )).then(()=>self.skipWaiting()))
 })
 self.addEventListener('activate',event=>{
   event.waitUntil((async()=>{

@@ -89,6 +89,7 @@ function renderRuntime(){
     const element=document.createElement('script')
     element.async=false
     element.src=file
+    element.onerror=()=>notify('Page assets failed to load. Reopen the page online.')
     document.head.appendChild(element)
   }
 }
@@ -98,6 +99,7 @@ async function loadPack(){
     await importPapers()
     notify(offlineIssue||!await studyCache()?'Archive loaded · storage unavailable':'5,350 past questions · 10th – 50th')
     renderRuntime()
+    imageProgress.hidden=false
     imageProgress.onclick=fetchPlates
     await showMedia()
   } catch {

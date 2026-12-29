@@ -38,8 +38,9 @@ if(studyBuild){
     .replace('<main id="body"></main>', '<div id="pack-status" role="status"><span id="download-status">প্রশ্নপত্র লোড হচ্ছে…</span> <button id="photos" hidden></button></div><main id="body"><div class="loadingCard">BCS Nexus<progress></progress></div></main>')
 }
 write('index.html',html)
+write('study.html',html)
 write('app.css',read(main+'app.css')+'\n#offline-info{position:relative;margin:-109px auto 0;text-align:center;font-size:12px;color:#605874;pointer-events:none}\n')
-const files=[...assets,'previous.js','review.js','site.webmanifest','nexus-192.png','nexus-512.png','offline.js'].sort()
+const files=[...assets,'study.html','previous.js','review.js','site.webmanifest','nexus-192.png','nexus-512.png','offline.js'].sort()
 if(studyBuild) files.push('study.js')
 const hash=crypto.createHash('sha256')
 for(const name of files)hash.update(fs.readFileSync(path.join(dest,name)))

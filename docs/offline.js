@@ -9,3 +9,19 @@ if('serviceWorker' in navigator){
     if(notice)notice.textContent='Offline ready · অফলাইনে পড়ুন'
   })
 }
+
+// The previous worker used cached navigations. Swap editions once the new shell
+// is fully installed, never reload while a learner is writing or answering.
+if('serviceWorker' in navigator){
+  const hasController=!!navigator.serviceWorker.controller
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!hasController)return
+    const status=document.querySelector('#pack-status')
+    if(!status||status.querySelector('#updatePage'))return
+    const apply=document.createElement('button')
+    apply.id='updatePage'
+    apply.textContent='Update available · Refresh'
+    apply.onclick=()=>location.reload()
+    status.appendChild(apply)
+  })
+}
