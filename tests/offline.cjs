@@ -27,6 +27,13 @@ function enter(selector,value){
   el.dispatchEvent(new win.Event('input',{bubbles:true}))
 }
 open()
+click('plan')
+click('duration:60')
+assert.equal(doc.querySelector('#spanDays').value,'60')
+doc.querySelector('#duration').requestSubmit()
+click('stats')
+click('badges')
+assert(doc.querySelector('.medal'))
 click('years')
 if(!publicStudy){
   assert.equal(doc.querySelectorAll('[data-action^="paper:y"]').length,41)

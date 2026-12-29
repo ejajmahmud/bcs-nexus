@@ -128,3 +128,33 @@ button.link{min-height:48px;padding:6px 10px;border-radius:18px;background:#efea
   body[data-tab=item] .explain{animation:reveal .16s ease-out}
   @keyframes reveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 }
+
+.todayLine{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 13px;border-radius:19px;background:#f2ebff;border:1px solid #e8dafd;margin:10px 0 6px}
+.todayLine b{font-size:15px}
+.todayLine small{color:#574874;display:block;font-size:13px}
+.flame{display:inline-flex;align-items:center;background:#fff0d4;color:#964400;border:1px solid #ffe1aa;font-weight:750;padding:8px 10px;gap:4px;border-radius:22px}
+.flame svg{fill:#ffb663}
+.badgeWall{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:12px}
+.medal{display:grid;justify-items:center;gap:4px;background:#fff;border-radius:22px;padding:19px 10px;text-align:center;border:1px solid #e7e4ef}
+.medal svg{width:38px;height:38px;stroke:#817792;margin-bottom:5px}
+.medal.earned{background:linear-gradient(145deg,#fff7ce,#ffe2c9);border-color:#ffd788}
+.medal.earned svg{stroke:#99450b;fill:#ffc767}
+.medal progress{width:88%;margin:6px auto}
+.inputs{display:grid;grid-template-columns:3fr 5fr;gap:9px}
+.inputs input{display:block;background:white;color:var(--ink);width:100%;border:1px solid var(--line);padding:10px;border-radius:12px;min-width:0;margin:6px 0;font:inherit}
+.inputs label{min-width:0}
+#duration .pills{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}
+#duration .pills button{padding:9px 6px;text-align:center}
+#duration button[type=submit]{display:flex;align-items:center;justify-content:space-between;width:100%;padding:15px 17px;color:#fff;border-radius:28px;background:linear-gradient(110deg,#5128ac,#864bcc);font-weight:650}
+.week button.studied{background:#d9f2e9;color:#13493e}
+@media(max-width:350px){#duration .pills{grid-template-columns:repeat(2,1fr)}.inputs{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){
+  .medal.earned svg{animation:unfold .26s ease-out}
+  @keyframes unfold{from{transform:scale(.9);opacity:.3}to{transform:scale(1);opacity:1}}
+}
+
+#pack-status{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;color:#504364;font-size:12px;line-height:1.4;margin:4px 0 13px}
+#pack-status button{font-size:12px;font-weight:600;color:#583790;background:#ece5fe;border-radius:17px;min-height:38px;padding:6px 12px}
+.loadingCard{padding:34px 20px;font-size:26px;border-radius:26px;background:#f1e7ff}
+.loadingCard progress{display:block;width:100%}
+body[data-tab=quiz] #pack-status,body[data-tab=item] #pack-status,body[data-tab=lesson] #pack-status{display:none}

@@ -60,6 +60,7 @@ function home(){
   const done = completed(list)
   return `<div class="sub">Welcome back · বিসিএস প্রস্তুতি</div>
     <h1>Study for BCS<br><b>at your own pace.</b></h1>
+    ${todayWidget()}
     ${searchBox('বিষয়, প্রশ্ন বা BCS নম্বর খুঁজুন')}
     <div id="matches"></div><div id="overview">
     <h2>${session?'Continue practice':'Start practicing'}</h2>
@@ -74,8 +75,11 @@ function home(){
     ${tile('library','book-open','Study materials',lessons.length+' lessons')}
     ${tile('years','files',pastBank.records.length?'Past questions':'Year practice',pastBank.records.length?pastBank.records.length+' transcriptions':questions.length+' practice items')}
     ${tile('wrong','refresh-cw','Review mistakes',wrong().length+' to revisit')}
-    ${tile('week','calendar-days','My schedule','7 days of study')}</div>
+    ${tile('plan','target','Preparation target',state.prep?state.prep.days+' days':'Set a duration')}</div>
+    ${papers.length?row('catalog','files','Past papers by subject',papers.length+' items across 10 subjects'):''}
     <h2>Quick practice</h2>
+    ${row('plan','target','My preparation plan','Daily goal · streak · duration')}
+    ${row('badges','award','Completion badges','বিষয় ও বছরভিত্তিক অগ্রগতি')}
     ${row('start:mixed','target','Mixed quiz','10 questions · Offline')}
     ${row('stage:written','pen-tool','লিখিত প্রস্তুতি','Translation and analysis')}
     ${row('stage:viva','mic','মৌখিক অনুশীলন','Speak and self-review')}
@@ -150,10 +154,10 @@ function week(){
   const plan=[...lessons.filter(l=>!state.done.includes(l.id)),...lessons.filter(l=>state.done.includes(l.id))]
   const l=plan[chosenDay]
   const day=dayAt(chosenDay)
-  return `<h1>My schedule</h1><div class="paper"><b>${day.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b>
+  return `<h1>My schedule</h1>${todayWidget()}<div class="paper"><b>${day.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b>
     <div class="week">${Array.from({length:7},(_,i)=>{
       const d=dayAt(i)
-      return `<button aria-pressed="${chosenDay===i}" data-action="day:${i}">${d.toLocaleDateString('en-US',{weekday:'short'})}<b>${d.getDate()}</b></button>`
+      return `<button class="${activities(d)?'studied':''}" aria-pressed="${chosenDay===i}" data-action="day:${i}">${d.toLocaleDateString('en-US',{weekday:'short'})}<b>${d.getDate()}</b></button>`
     }).join('')}</div></div>
     <h2>${day.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}</h2>
     ${row('lesson:'+l.id,'book-open',l.title,'Suggested reading')}
@@ -163,16 +167,18 @@ function week(){
 }
 function stats(){
   const count=attempts().length
-  const p=pct(count,questions.length)
+  const meter=progressModel()
+  const p=pct(meter.count,meter.all)
   const days=Array.from({length:7},(_,i)=>dayAt(i-6))
-  const values=days.map(d=>state.history[dayKey(d)]||0)
+  const values=days.map(activities)
   const max=Math.max(1,...values)
-  return `<h1>Learning progress</h1>
-    <div class="dial" style="--done:${p}%"><div><b>${p}%</b><small>${count} / ${questions.length} tried</small></div></div>
+  return `<h1>Learning progress</h1>${todayWidget()}${row('badges','award','Completion badges',progressModel().finished.length+' archive sets completed')}
+    <div class="dial" style="--done:${p}%"><div><b>${p}%</b><small>${meter.count} / ${meter.all} studied</small></div></div>
     <div class="grid">${tile('wrong','refresh-cw','Review mistakes',wrong().length+' incorrect')}${tile('saved','bookmark','Saved',state.saved.length+' questions')}</div>
     <h2>Activity · last 7 days</h2>
-    <div class="paper"><small>Including repeat attempts</small><div class="chart">${days.map((d,i)=>`<div>${values[i]}<i style="height:${Math.round(values[i]/max*62)+2}px"></i>${d.getDate()}</div>`).join('')}</div></div>
-    <h2>Latest answers</h2><p>${count-wrong().length} correct · ${wrong().length} missed</p>
+    <div class="paper"><small>Daily study items · archive, lessons and practice</small><div class="chart">${days.map((d,i)=>`<div>${values[i]}<i style="height:${Math.round(values[i]/max*62)+2}px"></i>${d.getDate()}</div>`).join('')}</div></div>
+    ${papers.length?archiveProgress():''}
+    <h2>Practice answers · Adapted</h2><p>${count-wrong().length} correct · ${wrong().length} missed</p>
     ${Object.keys(subjects).map(id=>{
       const qs=group(id)
       return qs.length?`<button class="bar" style="width:100%" data-action="stage:${id}"><span class="grow">${subjects[id]}</span>${bar(completed(qs),qs.length)} ${completed(qs)}/${qs.length}</button>`:''
@@ -183,7 +189,7 @@ function stats(){
 function about(){
   let names = Object.keys(sources).filter(k=>isNaN(Number(k)))
   return `<h1>About this edition</h1><div class="paper"><b>BCS Nexus · 0.2.0</b>
-  <p>${lessons.length} study notes and ${questions.length} adapted practice questions. Partial coverage of BCS ${years.at(-1)}–${years[0]}. Earlier records, other sittings, written papers and technical subjects still require collection and review.</p>
+  <p>${lessons.length} study notes and ${questions.length} adapted practice questions. Adapted coverage of BCS ${years.at(-1)}–${years[0]}. Earlier records, other sittings, written papers and technical subjects still require collection and review.</p>
   <p>প্রশ্ন ও বিকল্পগুলো অনুশীলনের জন্য পুনর্লিখিত। সমাধানগুলো সম্পাদকীয়। সরকারি উত্তরপত্র দিয়ে যাচাই বাকি। উৎস নম্বর সংশ্লিষ্ট তালিকার ক্রম নির্দেশ করে।</p>
   <p>Each item shows its reference and reasoning offline. Where available, a factual source is also included. URLs are selectable text. The app has no internet permission.</p>
   <p>${testedIds.size} answers have regression checks using calculations or expected values. These checks catch data changes. The original paper wording, official keys and editorial solutions still need independent review.</p>
@@ -275,11 +281,12 @@ function render(restore=0){
   const root = Object.hasOwn(tabs,name)
   document.body.dataset.tab=name
   header(root?name==='home'?'BCS Nexus':tabs[name][1]:'BCS Nexus',root)
-  const screens = {home,library,years:archiveIndex,adapted,catalog:archiveCatalog,paper:examPage,item:examItem,credits:creditPage,stage,lesson:note,week,stats,about,quiz,score,resume,
+  const screens = {home,plan:goalsPage,badges:awardsPage,library,years:archiveIndex,adapted,catalog:archiveCatalog,paper:examPage,item:examItem,credits:creditPage,stage,lesson:note,week,stats,about,quiz,score,resume,
     saved:()=>list('Saved questions',savedPack(),'saved'),
     wrong:()=>list('Review mistakes',wrong(),'wrong'),
     year:y=>list(y+' BCS',yearPack(y),'year:'+y)}
   main.innerHTML=notice+screens[name](id)
+  if(name==='plan')previewTarget(Number($('#spanDays').value))
   nav.hidden=['quiz','score'].includes(name)
   nav.innerHTML=Object.entries(tabs).map(([id,[symbol,label]])=>
     `<button data-action="${id}" aria-current="${page===id?'page':'false'}">${icon(symbol)}${label}</button>`).join('')
@@ -333,8 +340,12 @@ document.addEventListener('click',event=>{
     case 'back': window.nexusBack();return
     case 'filter': filter=id; render(window.scrollY);return
     case 'day': chosenDay=Number(id);render(window.scrollY);return
+    case 'duration': previewTarget(Number(id));return
+    case 'todayUnit': if(progressModel().next)launchStudy(progressModel().next);return
     case 'done':
-      state.done=state.done.includes(id)?state.done.filter(x=>x!==id):[...state.done,id]
+      const previouslyDone=state.done.includes(id)
+      state.done=previouslyDone?state.done.filter(x=>x!==id):[...state.done,id]
+      if(!previouslyDone)studyLog('l.'+id)
       render(window.scrollY)
       return
     case 'continue': page='quiz';render();return
@@ -355,6 +366,7 @@ document.addEventListener('click',event=>{
       if(Object.hasOwn(session.picks,item))return
       session.picks[item]=Number(id)
       state.attempts[item]={ok:id==='0'}
+      studyLog('p.'+item)
       const day=dayKey(new Date())
       state.history[day]=(state.history[day]||0)+1
       render(window.scrollY)

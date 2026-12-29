@@ -51,6 +51,15 @@ function paperSearch(){
   return `<label class="search">${icon('search')}<input type="search" id="packSearch" value="${escapeText(query)}" aria-label="Search the offline papers" placeholder="বিসিএস, বিষয় বা শব্দ খুঁজুন"></label>
     <div id="packHits"></div>`
 }
+function archiveProgress(){
+  const u=archiveState()
+  const seen=papers.filter(q=>u.picks[q.id]>=0)
+  const eligible=seen.filter(scorable)
+  const right=eligible.filter(q=>u.picks[q.id]===q.k)
+  return '<h2>Past questions</h2><div class="paper"><b>'+seen.length+' / '+papers.length+' answered</b>'+bar(seen.length,papers.length)+
+    '<p>'+right.length+' correct of '+eligible.length+' counted · '+(seen.length-eligible.length)+' ungraded</p>'+
+    row('paper:miss','refresh-cw','Review paper mistakes',(eligible.length-right.length)+' to review')+'</div>'
+}
 function archiveIndex(){
   if(!papers.length)return adapted()
   const u=archiveState()
@@ -125,7 +134,7 @@ function examPage(id){
   ${index+30<list.length?command('offset:'+(index+30),'পরের পাতা →'):''}</div></section>`
 }
 const command=(target,title)=>`<button class="link" data-action="${target}">${title}</button>`
-const plate=(path,alt)=>`<button class="plate" data-action="expand" aria-label="${alt}"><img alt="${alt}" src="${path}"></button>`
+const plate=(path,alt)=>`<button class="plate" data-action="expand" aria-label="${alt}"><img alt="${alt}" src="${globalThis.studyPhoto?globalThis.studyPhoto(path):path}"></button>`
 function examItem(route){
   const [id,pack]=route.split('~')
   const u=archiveState()
@@ -211,7 +220,7 @@ function paperAction(op,id){
     render()
   } else if(op==='choose' && !Object.hasOwn(u.picks,code)){
     if(id==='4') u.picks[code]=-1
-    else u.picks[code]=Number(id)
+    else {u.picks[code]=Number(id);studyLog('a.'+code)}
     render(window.scrollY)
     $('.explain[role="status"]').scrollIntoView({block:'nearest'})
   }

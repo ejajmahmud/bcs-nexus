@@ -21,6 +21,7 @@ public final class MainActivity extends Activity {
         FILES.put("reader.js", "text/javascript");
         FILES.put("previous.js", "text/javascript");
         FILES.put("review.js", "text/javascript");
+        FILES.put("plan.js", "text/javascript");
         FILES.put("app.css", "text/css");
         FILES.put("app.js", "text/javascript");
         FILES.put("icons.js", "text/javascript");
