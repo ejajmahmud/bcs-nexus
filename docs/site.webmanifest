@@ -1,0 +1,21 @@
+{
+  "name": "BCS Nexus • বিসিএস প্রস্তুতি",
+  "short_name": "BCS Nexus",
+  "start_url": "./",
+  "display": "standalone",
+  "scope": "./",
+  "theme_color": "#f7f4ff",
+  "background_color": "#f7f4ff",
+  "icons": [
+    {
+      "src": "nexus-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "nexus-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

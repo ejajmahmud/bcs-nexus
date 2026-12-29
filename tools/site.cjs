@@ -1,0 +1,40 @@
+// Publish only this allowlist. Personal study files, vault notes, local app data,
+// signing files, Android packages and intermediate research stay off Pages.
+const fs = require('node:fs')
+const crypto = require('node:crypto')
+const path = require('node:path')
+const dest='docs'
+fs.mkdirSync(dest,{recursive:true})
+const main='app/src/main/assets/'
+const publicPack='app/src/release/assets/'
+const write=(name,contents)=>fs.writeFileSync(path.join(dest,name),contents)
+const read=path=>fs.readFileSync(path,'utf8')
+const assets=['index.html','app.css','app.js','reader.js','icons.js','bank.js','checks.js','LUCIDE-LICENSE.txt']
+for (const file of assets) write(file,read(main+file))
+for (const file of ['previous.js','review.js']) {
+  const data=read(publicPack+file)
+  if(data.length>200) throw Error('Production pack must be empty')
+  write(file,data)
+}
+for (const file of ['offline.js','site.webmanifest','nexus-192.png','nexus-512.png']){
+  write(file,fs.readFileSync('web/'+file))
+}
+const html=read(main+'index.html')
+  .replace("connect-src 'none';","connect-src 'self'; worker-src 'self'; manifest-src 'self';")
+  .replace('</head>',`<meta name="theme-color" content="#f8f5fd">
+<link rel="manifest" href="site.webmanifest">
+<link rel="icon" href="nexus-192.png">
+<script defer src="offline.js"></script>
+</head>`)
+  .replace('</body>','<footer id="offline-info" role="status"></footer>\n</body>')
+write('index.html',html)
+write('app.css',read(main+'app.css')+'\n#offline-info{position:relative;margin:-109px auto 0;text-align:center;font-size:12px;color:#605874;pointer-events:none}\n')
+const files=[...assets,'previous.js','review.js','site.webmanifest','nexus-192.png','nexus-512.png','offline.js'].sort()
+const hash=crypto.createHash('sha256')
+for(const name of files)hash.update(fs.readFileSync(path.join(dest,name)))
+const revision=hash.digest('hex').slice(0,14)
+write('worker.js',read('web/worker.template').replace('__REVISION__',revision).replace('__FILES__',JSON.stringify(files)))
+write('.nojekyll','')
+const allow=new Set([...files,'.nojekyll','worker.js'])
+for(const name of fs.readdirSync(dest))if(!allow.has(name))throw Error('Unexpected file in docs: '+name)
+console.log('Web app',revision,'·',files.length,'offline files')

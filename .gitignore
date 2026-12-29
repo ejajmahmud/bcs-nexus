@@ -1,0 +1,19 @@
+.gradle/
+build/
+local.properties
+node_modules/
+*.jks
+*.keystore
+.env
+.idea/
+*.iml
+
+# Private third-party study inputs and personal builds
+app/src/debug/assets/
+*.apk
+*.tmp
+*.zip
+*RESEARCH*
+*.html.tmp
+q51*.html
+ref*tmp.html

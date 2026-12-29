@@ -1,0 +1,28 @@
+// Each cache contains one complete, self-consistent study edition.
+const version='nexus-public-__REVISION__'
+const assets=__FILES__
+const scoped=path=>new URL(path,self.registration.scope).href
+const known=new Set(assets.map(scoped))
+self.addEventListener('install',event=>{
+  event.waitUntil(caches.open(version).then(cache=>cache.addAll(
+    assets.map(file=>new Request(scoped(file), {cache:'reload'}))
+  )))
+})
+self.addEventListener('activate',event=>{
+  event.waitUntil((async()=>{
+    for(const k of await caches.keys()){
+      if(k.startsWith('nexus-public-')&&k!==version)await caches.delete(k)
+    }
+    await self.clients.claim()
+  })())
+})
+self.addEventListener('fetch',event=>{
+  const r=event.request
+  if(r.method!=='GET')return
+  const url=new URL(r.url)
+  url.search=''
+  if(url.href===self.registration.scope)url.pathname+='index.html'
+  if(!known.has(url.href))return
+  event.respondWith(caches.open(version).then(async cache=>
+    (await cache.match(url.href))||fetch(r)))
+})
