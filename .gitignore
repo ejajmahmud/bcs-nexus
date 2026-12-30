@@ -11,6 +11,7 @@ node_modules/
 # Private third-party study inputs and personal builds
 app/src/debug/assets/
 *.apk
+*.bcspack
 *.tmp
 *.zip
 *RESEARCH*

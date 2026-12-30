@@ -27,7 +27,7 @@ for(const s of Object.keys(subjects)) assert(lessons.some(l=>l.subject===s),s)
 const manifest=fs.readFileSync('app/src/main/AndroidManifest.xml','utf8')
 assert(!manifest.includes('android.permission.INTERNET'))
 const java=fs.readFileSync('app/src/main/java/com/bcsnexus/app/MainActivity.java','utf8')
-for(const [,file] of read('index.html').matchAll(/(?:src|href)="([^"]+)"/g)){
+for(const [,file] of read('index.html').matchAll(/(?:src|href)="(?!https:)([^"]+)"/g)){
   assert(java.includes('"'+file+'"'),file)
   assert(read(file).length>0)
 }

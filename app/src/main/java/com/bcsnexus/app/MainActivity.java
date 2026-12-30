@@ -18,14 +18,19 @@ public final class MainActivity extends Activity {
     private static final Map<String,String> FILES = new HashMap<>();
     static {
         FILES.put("index.html", "text/html");
+        FILES.put("sittings.js", "text/javascript");
+        FILES.put("sittings-ui.js", "text/javascript");
+        FILES.put("study-pack.js", "text/javascript");
         FILES.put("reader.js", "text/javascript");
         FILES.put("previous.js", "text/javascript");
         FILES.put("review.js", "text/javascript");
         FILES.put("plan.js", "text/javascript");
+        FILES.put("annual.png", "image/png");
         FILES.put("studio.png", "image/png");
         FILES.put("latin.woff2", "font/woff2");
         FILES.put("bengali.woff2", "font/woff2");
         FILES.put("studio.css", "text/css");
+        FILES.put("samir.ttf", "font/ttf");
         FILES.put("app.css", "text/css");
         FILES.put("app.js", "text/javascript");
         FILES.put("icons.js", "text/javascript");
@@ -59,6 +64,13 @@ public final class MainActivity extends Activity {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
                 String url = req.getUrl().toString();
                 String file = url.startsWith(ORIGIN) ? url.substring(ORIGIN.length()) : "";
+                if (file.matches("facsimiles/[a-zA-Z0-9-]{3,60}[.]webp")) {
+                    try {
+                        return new WebResourceResponse("image/webp", null, getAssets().open(file));
+                    } catch (IOException missing) {
+                        return new WebResourceResponse("text/plain", "UTF-8", null);
+                    }
+                }
                 if (file.matches("plates/p[0-9]{1,4}[.](png|jpg)")) {
                     String type = file.endsWith(".png") ? "image/png" : "image/jpeg";
                     try {
@@ -69,7 +81,7 @@ public final class MainActivity extends Activity {
                 }
                 if (FILES.containsKey(file)) {
                     try {
-                        return new WebResourceResponse(FILES.get(file), file.endsWith(".woff2") || file.endsWith(".png") ? null : "UTF-8", getAssets().open(file));
+                        return new WebResourceResponse(FILES.get(file), file.endsWith(".ttf") || file.endsWith(".woff2") || file.endsWith(".png") ? null : "UTF-8", getAssets().open(file));
                     } catch (IOException ignored) {
                         // A missing resource must fail locally.
                     }

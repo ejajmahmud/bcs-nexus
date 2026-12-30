@@ -10,7 +10,7 @@ const publicPack='app/src/release/assets/'
 const write=(name,contents)=>fs.writeFileSync(path.join(dest,name),contents)
 const read=path=>fs.readFileSync(path,'utf8')
 const assets=['index.html','app.css','app.js','reader.js','plan.js','icons.js','bank.js','checks.js','LUCIDE-LICENSE.txt']
-assets.push(...["studio.png","latin.woff2","bengali.woff2","latin-license.txt","bengali-license.txt","studio.css"])
+assets.push(...["annual.png","studio.png","samir.ttf","latin.woff2","bengali.woff2","latin-license.txt","bengali-license.txt","studio.css","sittings.js","sittings-ui.js","study-pack.js"])
 for (const file of assets) write(file,fs.readFileSync(main+file))
 for (const file of ['previous.js','review.js']) {
   const data=read(publicPack+file)
@@ -31,7 +31,8 @@ let html=read(main+'index.html')
 </head>`)
   .replace('</body>','<footer id="offline-info" role="status"></footer>\n</body>')
 if(studyBuild){
-  html=html.replace("connect-src 'self';","connect-src 'self' https://raw.githubusercontent.com;")
+  html=html.replace('<script defer src="sittings.js"></script>', '<script defer src="sittings.js"></script>\n<script defer src="study-pack.js"></script>')
+    .replace("connect-src 'self';","connect-src 'self' https://raw.githubusercontent.com;")
     .replace("img-src 'self' data:;", "img-src 'self' data: https://raw.githubusercontent.com;")
     .replace('<script defer src="reader.js"></script>','')
     .replace('<script defer src="plan.js"></script>','')

@@ -96,6 +96,7 @@ function renderRuntime(){
 async function loadPack(){
   try {
     notify('বিগত প্রশ্ন লোড হচ্ছে · 10th – 50th')
+    if(typeof hasStudyFile==="function")ownPaperFiles=await hasStudyFile()
     await importPapers()
     notify(offlineIssue||!await studyCache()?'Archive loaded · storage unavailable':'5,350 past questions · 10th – 50th')
     renderRuntime()

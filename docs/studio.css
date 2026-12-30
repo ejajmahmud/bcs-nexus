@@ -1,8 +1,9 @@
 /* Local type and artwork are shared by Android and the installed web edition. */
 @font-face{font-family:Jakarta;src:url(latin.woff2) format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:Samir;src:local('Li Shohid Shafkat Samir Unicode'),url(samir.ttf) format('truetype');font-weight:400;font-display:swap;unicode-range:U+0980-09FF,U+0964-0965,U+200C-200D,U+25CC}
 @font-face{font-family:Bangla;src:url(bengali.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0980-09FF,U+0964-0965,U+200C-200D,U+25CC}
 :root{--purple:#7041d9;--ink:#211d32;--muted:#787387;--line:#ece9f3;--shadow:0 6px 22px rgba(59,39,116,.045)}
-body{font:500 15px/1.55 Jakarta,Bangla,sans-serif;background:#faf9fe;color:var(--ink)}
+body{font:500 15px/1.55 Jakarta,Samir,Bangla,sans-serif;background:#faf9fe;color:var(--ink)}
 body #shell{max-width:820px;padding:20px 28px 128px;background:none;box-shadow:none}
 body[data-tab] #shell{background:transparent}
 body[data-tab=home] #shell{max-width:1210px}
@@ -348,3 +349,93 @@ body[data-tab=library] .subjectLine>span{border-radius:17px}
 .navigator button{position:relative}
 body #shell .course .courseBar small{padding:0;min-width:24px;display:block}
 @media(max-width:620px){[data-tab=mock] .sizes button svg{align-self:center}}
+
+#fontCredit {text-align:center;font-size:12px;color:#696273;padding:12px 0 0;line-height:1.7}
+#fontCredit a{color:var(--purple);font-weight:650;text-decoration:underline}
+[lang=bn] input,[lang=bn] textarea,[lang=bn] button{font-family:inherit}
+.original,.explain,.paper p,.flash,textarea,.option{line-height:1.85}
+
+/* Offline reader and sitting-specific annotations */
+.extraBank{display:grid;gap:10px;margin-bottom:14px}
+.extraBank .row{margin:0}
+.archiveCover{background:#dae6ff}
+.reading .scene{margin-right:5px}
+[data-tab=q51] .option{display:flex;gap:13px;align-items:flex-start;padding:14px;text-align:left}
+[data-tab=q51] .option span{font-size:17px}
+[data-tab=q51] .option.right{background:#e0fbeb;border-color:#62cda9}
+[data-tab=q51] .option.wrong{background:#ffe7e8;border-color:#f3989f}
+[data-tab=q51] small,[data-tab=special51] small,[data-tab=worked] .sub,[data-tab=shelf] .sub{font-size:14px;line-height:1.8}
+[data-tab=q51] .explain{line-height:1.8;border-left:4px solid var(--purple);background:#f1ecff;padding:18px 20px;border-radius:18px}
+[data-tab=q51] .circle[aria-pressed=true]{background:#7644dc;color:white}
+[data-tab=q51] h2.original{font-size:20px;line-height:1.65;margin:20px 0}
+.pager,.filterYear,.shelfTabs{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:15px 0}
+.pager button,.shelfTabs button{min-height:44px;padding:9px 15px;border-radius:20px;background:#ebe3ff;color:#5926b5;font-weight:680}
+.shelfTabs{justify-content:start;gap:8px;white-space:normal}
+.shelfTabs button[aria-pressed=true]{background:#6f36cf;color:white}
+.shelfTabs button{font-size:14px}
+.filterYear select{min-width:108px;padding:12px;background:white;color:inherit;border:1px solid #dad6e8;border-radius:14px;font:inherit}
+.filterYear b{margin-left:auto}
+.solution, .evidence,.installBox,.scanInfo{padding:16px 18px;background:white;border-radius:20px;border:1px solid #e8e4f1;margin:12px 0;line-height:1.8}
+.solution summary{font-size:16px;line-height:1.8}
+.solution[open]>b{display:block;padding:12px 15px;background:#eee6ff;border-radius:14px;margin:12px 0;color:#45268e}
+#fontCredit{color:#646076}
+#fontCredit a{color:#6834d7}
+.installBox label{display:inline-block;border-radius:18px;background:#7441d9;padding:12px 18px;color:white;cursor:pointer;position:relative}
+.installBox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.installBox label:focus-within{outline:3px solid #3d57c3;outline-offset:3px}
+#installStatus:empty{display:none}
+.evidence code,[data-tab=sheet] code{display:block;word-break:break-all;user-select:all;line-height:1.5;margin-top:9px;white-space:normal;font-family:inherit}
+.fullSheet{display:block;overflow:auto;width:100%;border:1px solid #e3dcec;max-height:78dvh;border-radius:12px}
+.fullSheet img{display:block;max-width:100%;width:100%;height:auto}
+.fullSheet.zoom img,.fullSheet.large img{width:auto;max-width:none}
+[data-tab=sheet] a{color:#5f2aba;display:inline-block;padding:8px}
+[data-tab=special51] .row small{margin-top:2px}
+[data-tab=special51] .row b{line-height:1.5}
+[data-tab=home] .extraBank .symbol{background:#ecf0ff}
+[lang=bn] button{font-family:inherit}
+@media(max-width:620px){
+ .pager button,.shelfTabs button{font-size:13px;padding:9px 12px}
+ [data-tab=q51] h2.original{font-size:18px}
+ .filterYear{font-size:13px}
+ #fontCredit{margin-bottom:24px}
+}
+
+/* The course cover uses an offline editorial photograph across both builds. */
+button.annualCover{width:100%;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;background:#21082c url(annual.png) center / cover no-repeat;color:white;text-align:left;border:0;padding:clamp(22px,4vw,36px);min-height:250px;border-radius:28px;box-shadow:0 14px 32px -14px #48124666;overflow:hidden;isolation:isolate}
+.annualCover:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#240c42a6,transparent 82%);z-index:-1}
+.annualCover strong{font:800 clamp(38px,4vw,57px)/1.16 Jakarta,sans-serif;letter-spacing:-2.5px}
+.annualCover i{color:#dabaff;font-style:normal}
+.annualCover span{color:#f4e6ff;font-size:14px}
+.annualCover .annualTag{display:flex;align-items:center;gap:8px;font:750 11px Jakarta,sans-serif;letter-spacing:1.65px;color:#e6caff;margin-bottom:9px}
+.annualCover svg{width:17px;height:17px}
+.annualCover b{display:flex;align-items:center;gap:14px;padding:11px 18px;background:white;color:#371852;font:750 14px Jakarta,sans-serif;border-radius:28px;margin-top:17px}
+.yearLinks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.yearLinks .row{margin:0;border:0;background:#ede7ff;padding:14px;border-radius:19px}
+.yearLinks .row+.row{background:#ffeddf}
+.yearLinks .row .symbol{background:#ffffffa8;color:#7243d2}
+.yearLinks .row+.row .symbol{color:#bf571a}
+.yearLinks small{color:#655977}
+[data-tab=daily] .paper h2,[data-tab=daily] .solution{line-height:1.65;overflow-wrap:anywhere}
+[data-tab=daily] .paper h2{font-size:21px;letter-spacing:normal}
+[data-tab=annual] .solution summary{font:700 16px Jakarta,sans-serif}
+[data-tab=annual] .solution .row small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:min(52vw,410px)}
+[data-tab=annual] .annualCover{margin-bottom:22px}
+@media(max-width:600px){
+ button.annualCover{border-radius:23px;padding:20px;min-height:210px;background-position:65% center}
+ .annualCover:before{background:linear-gradient(90deg,#1f053be6,#250c5085 39%,transparent 75%)}
+ .annualCover strong{font-size:34px;letter-spacing:-1.6px}
+ .annualCover span{font-size:12px}
+ .annualCover b{padding:10px 14px;margin-top:12px;font-size:13px}
+ .yearLinks{gap:9px;margin-top:13px}
+ .yearLinks .row{padding:11px 9px;gap:7px;border-radius:16px}
+ .yearLinks .row>svg{display:none}
+ .yearLinks .row .symbol{width:31px;height:35px;border-radius:10px}
+ .yearLinks .row b{font-size:13px}
+ .yearLinks .row small{font-size:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .annualCover b{transition:transform .25s ease}
+ .annualCover:hover b{transform:translateX(5px)}
+ [data-tab=daily] .solution[open] p{animation:readIn .3s ease-out}
+ @keyframes readIn{from{opacity:0;transform:translateY(5px)}}
+}

@@ -68,25 +68,7 @@ function subjectButton(s){
 function practiceArt(target,art,title,caption){
   return `<button data-action="${target}" class="artRow"><span class="scene ${art}" aria-hidden="true"></span><span><b>${title}</b><small>${caption}</small></span>${right}</button>`
 }
-function studyHero(){
-  const live=state.session
-  const route=archiveState().pinned
-  const exam=route?paperById.get(route.split('~')[0]):null
-  const next=exam?.y||pastBank.exams[pastBank.exams.length-1]?.y
-  const count=live?Object.keys(live.picks).length:next?completedExam(next):completed(group(state.last))
-  const size=live?live.ids.length:next?indexes['y'+next].length:group(state.last).length
-  const link=live?'quiz':exam?'item:'+route:next?'item:'+indexes['y'+next][0].id+'~y'+next:'start:subject:'+state.last
-  return `<button class="hero course" data-action="${link}">
-    <span class="scene cap" aria-hidden="true"></span>
-    <span class="courseText">
-      <small>${icon('book-open')} ${live||exam?'Continue learning':'Past paper'}</small>
-      <b>${live?escapeText(live.title||'Practice'):next?next+'th BCS':subjectLabels[state.last]}</b>
-      <span>${live?'Practice quiz':next?paperName(String(next))+' · '+size+' questions':'Practice · '+size+' MCQs'}</span>
-      <span class="launch"><i></i>${live||exam?'Resume':'Start practice'}</span>
-    </span>
-    <span class="courseBar">${bar(count,size)}<small>${Math.round(count*100/size)}%</small></span>
-  </button>`
-}
+
 function goalPanel(){
   const p=progressModel()
   const active=state.prep && p.remaining>0
@@ -118,17 +100,20 @@ function home(){
     ${searchBox('Search questions, lessons or years')}</div>
     <div id="matches"></div><div id="overview" class="desk">
     <div class="focusColumn">
-      ${studyHero()}
+      ${courseCover(focusDay())}
+      <div class="yearLinks">${row("annual","book-open","Study plan","365 days")}${row("exams","clock","Exam hall",papers.length?"41 sets · 52 weekly":"Install pack")}</div>
+      ${state.session?row('quiz','play','Resume quiz',escapeText(state.session.title||'Practice')):archiveState().pinned?row('item:'+archiveState().pinned,'bookmark','Resume past question',archiveState().pinned.split('~')[0]):''}
       ${sectionTitle('Subjects','library')}
       <div class="subjectRail">${subjectOrder.slice(0,6).map(subjectButton).join('')}</div>
       ${sectionTitle('Practice studio','practice','Explore')}
       <div class="studioList">
-        ${practiceArt('mock','timer','Timed mock test',state.mock?.finished?'Test history':state.mock?.end?'Resume test':'10, 25 or 100 MCQs')}
+        ${practiceArt('mock','clock','Timed mock test',state.mock?.finished?'Test history':state.mock?.end?'Resume test':'10, 25 or 100 MCQs')}
         ${practiceArt('years','planet','Question bank',papers.length?numberText(papers.length)+' MCQs · 41 sets':'Adapted sets')}
         ${practiceArt('decks','pencil','Flashcards',flashBank.length+' cards')}
       </div>
       ${wrong().length?row('wrong','refresh-cw','Retry adapted mistakes',wrong().length+' questions'):''}
       ${sectionTitle('Study library','library')}
+      <section class="extraBank">${paperEntry()}</section>
       <div class="shelves">
         ${papers.length?row('topics','list-checks','Topic drills',Object.keys(topicNames).length+' curated filters'):''}
         ${row('library','library','Subject guides',lessons.length+' lessons · 12 categories')}
@@ -245,7 +230,10 @@ function topics(s){
 
 function practice(){
   return `<h1>Practice studio</h1>
-    ${practiceArt('mock','timer','Timed mock test','Mixed or single-subject sets')}
+    ${row("exams","clock","Exam hall","Past sets and weekly revision")}
+    ${row("annual","book-open","BCS 365","Year-long study plan")}
+    ${paperEntry()}
+    ${practiceArt('mock','clock','Timed mock test','Mixed or single-subject sets')}
     ${practiceArt('decks','pencil','Flashcards','Recall and spaced review')}
     ${papers.length?row('topics','list-checks','Topic drills',Object.keys(topicNames).length+' keyword groups'):''}
     ${practiceArt('years','planet','Past papers',numberText(papers.length)+' transcriptions')}
@@ -274,6 +262,129 @@ function reviewdesk(){
 const flashBank=[...lessons,...questions.map(q=>({
   id:'exercise-'+q.id,subject:q.subject,title:q.prompt,concept:q.answer,example:q.why,exercise:q.id
 }))]
+// Spread each source across the entire course. The same slots work in the
+// smaller edition, even before the archive has finished downloading.
+const yearReadings = [lessons,flashBank.slice(lessons.length),sittings.written.map(([id,title,concept,example])=>({
+  written:id,title,concept,example
+}))].flatMap(list=>list.map((card,i)=>({card,position:i/list.length})))
+  .sort((a,b)=>a.position-b.position).map(x=>x.card)
+const courseSlice=(list,d)=>list.slice(Math.floor((d-1)*list.length/365),Math.floor(d*list.length/365))
+const readingsFor=d=>courseSlice(yearReadings,d)
+const practiceFor=d=>courseSlice(papers,d)
+function yearState(){
+  return state.annual ||= {read:{},complete:{},tests:{}}
+}
+function focusDay(){
+  const done=yearState().complete
+  for(let d=1;d<=365;d++)if(!done[d])return d
+  return 365
+}
+function dayProgress(d){
+  const u=yearState(), batch=practiceFor(d), picks=archiveState().picks
+  const seen=batch.filter(q=>picks[q.id]>=0).length
+  const read=readingsFor(d).filter((_,i)=>u.read[d+'-'+i]).length
+  return {read,seen,ready:read===readingsFor(d).length&&batch.length>0&&seen===batch.length}
+}
+function courseCover(d){
+  const total=Object.keys(yearState().complete).length
+  const started=dayProgress(d)
+  const count=readingsFor(d).length+practiceFor(d).length
+  return `<button class="annualCover" data-action="daily:${d}">
+    <span class="annualTag">${icon('book-open')} DAY ${String(d).padStart(2,'0')}  /  365</span>
+    <strong>BCS <i>365</i></strong>
+    <span>${started.read+started.seen?(started.read+started.seen)+' / '+count+' complete':readingsFor(d).length+' reading'+(readingsFor(d).length>1?'s':'')+' · '+(papers.length?practiceFor(d).length+' past MCQs':'offline lesson')}</span>
+    <b>${total===365?'Review course':started.read||started.seen?'Continue day':'Start learning'} ${icon('arrow-up-right')}</b>
+    </button>`
+}
+function annual(){
+  const d=focusDay(),u=yearState()
+  return courseCover(d)+`<div class="paper"><div class="between"><b>Your year</b>${Object.keys(u.complete).length} / 365</div>
+  ${bar(Object.keys(u.complete).length,365)}
+  <p>${lessons.length} lessons · ${questions.length} adapted exercises · ${sittings.written.length} written solutions and outlines · ${numberText(papers.length)} past MCQs</p>
+  ${row('exams','clock','Exam calendar','52 weekly tests · '+pastBank.exams.length+' past sets')}</div>
+  ${Array.from({length:53},(_,w)=>{
+    const start=w*7+1,end=Math.min(start+6,365)
+    return '<details class="solution" '+(d>=start&&d<=end?'open':'')+'><summary>'+ (start===365?'Final review':'Week '+(w+1)+' · Days '+start+' – '+end)+'</summary>'+
+      Array.from({length:end-start+1},(_,i)=>{
+        const n=start+i
+        return row('daily:'+n,u.complete[n]?'award':'book-open','Day '+n,escapeText(readingsFor(n)[0].title))
+      }).join('')+'</details>'
+  }).join('')}`
+}
+function daily(id){
+  const d=Number(id),u=yearState(),cards=readingsFor(d),batch=practiceFor(d)
+  const {seen,read,ready}=dayProgress(d)
+  const next=batch.find(q=>!(archiveState().picks[q.id]>=0))||batch[0]
+  return `<div class="between"><b>DAY ${d} / 365</b>${command('annual','All weeks')}</div>
+    <h1>আজকের পড়া</h1>
+    ${bar(read+seen,cards.length+batch.length)}
+    ${cards.map((c,i)=>{
+      const label=c.written?'Written · '+examSources.get(c.written).subject:subjectLabels[c.subject]+(c.exercise?' · Adapted MCQ':' · Lesson')
+      const done=u.read[d+'-'+i]
+      return `<section class="paper"><small>${label}</small><h2>${escapeText(c.title)}</h2>
+      <details class="solution"><summary>উত্তর ও ব্যাখ্যা দেখুন</summary>
+      <b>${escapeText(c.concept)}</b><p>${escapeText(c.example)}</p>${c.tip?'<p>'+escapeText(c.tip)+'</p>':''}
+      ${done?'<b>✓ পড়া হয়েছে</b>':action('readunit:'+d+':'+i,'পড়া শেষ')}</details>
+      ${c.written?command('sheet:'+c.written,'প্রশ্নপত্র'):command(c.exercise?'one:'+c.exercise:'lesson:'+c.id,c.exercise?'নিজে চেষ্টা করুন':'পুরো পাঠ খুলুন')}</section>`
+    }).join('')}
+    <h2>Past questions</h2>
+    ${next?row('item:'+next.id+'~daily'+d,'target','Day '+d+' · Practice',seen+' / '+batch.length+' answered'):row('shelf','files','Install study pack','Past questions unavailable')}
+    ${u.complete[d]?'<p class="paper">✓ Day completed</p>'+(d<365?action('daily:'+(d+1),'Continue to day '+(d+1)):row('annual','award','365 days','Review your progress')):
+      ready?action('finishday:'+d,'Complete day '+d):'<p>পড়া শেষ করে প্রতিটি প্রশ্নের একটি করে উত্তর দিন।</p>'}
+    <h2>Review & extension</h2>
+    ${d<=200?row('q51:'+d,'files','৫১তম বিশেষ · প্রশ্ন '+bnCount(d),'মেডিকেল সায়েন্স · বাংলা ব্যাখ্যা'):''}
+    ${[1,7,30].filter(gap=>d>gap).map(gap=>row('daily:'+(d-gap),'refresh-cw','Recall day '+(d-gap),escapeText(readingsFor(d-gap)[0].title))).join('')}
+    ${d%7===0?row('brief:w'+d/7,'clock','Week '+d/7+' test','Timed review · optional'):''}
+    <div class="between">${d>1?command('daily:'+(d-1),'← Previous'):''}${d<365?command('daily:'+(d+1),'Next day →'):''}</div>`
+}
+function testSet(code){
+  if(code.startsWith('y'))return indexes[code]||[]
+  const end=Number(code.slice(1))*7
+  return Array.from({length:7},(_,i)=>practiceFor(end-6+i)).flat()
+}
+function exams(){
+  const completed=yearState().tests
+  const entry=(code,label)=>row('brief:'+code,completed[code]?'award':'clock',label,testSet(code).length+' MCQs'+(completed[code]?' · '+completed[code]:''))
+  return '<h1>Exam calendar</h1>'+(!papers.length?row('shelf','files','Study pack required','Load the archive for timed tests'):
+    (state.mock&&!state.mock.finished?action('testing','Resume active exam'):'')+
+    '<h2>Full past sets</h2>'+pastBank.exams.slice().reverse().map(e=>entry('y'+e.y,'BCS '+e.y+' · '+paperName(String(e.y)))).join('')+
+    '<h2>Weekly revision</h2>'+Array.from({length:52},(_,i)=>entry('w'+(i+1),'Week '+(i+1))).join(''))
+}
+function brief(code){
+  const list=testSet(code)
+  return `<div class="testCover"><span class="scene timer"></span><div><h1>${code[0]==='y'?'BCS ':'Week '}${code.slice(1)}</h1><small>${list.length} MCQs · ${list.length} minutes</small></div></div>
+    <section class="paper"><p>Practice timer · One minute per question. The clock runs while you are away.</p>
+    <p>${list.filter(scorable).length} questions count toward the score. The remaining questions are for review because their keys need checking.</p>
+    ${state.mock&&!state.mock.finished?action('testing','Resume active test'):action('sit:'+code,'Start timed exam')}</section>`
+}
+function annualAction(op,id,extra){
+  if(op==='sit'){
+    if(!state.mock||state.mock.finished){
+      const ids=testSet(id).map(q=>q.id)
+      if(!ids.length)return true
+      state.mock={ids,end:Date.now()+60000*ids.length,answers:{},index:0,code:id}
+    }
+    go('testing')
+    return true
+  }
+  if(op==='readunit'){
+    if(yearState().read[id+'-'+extra])return true
+    const card=readingsFor(Number(id))[Number(extra)]
+    yearState().read[id+'-'+extra]=true
+    if(!card.exercise&&!card.written&&!state.done.includes(card.id))state.done.push(card.id)
+    studyLog(card.written||card.exercise?'reading.'+id+'.'+extra:'l.'+card.id)
+    render(window.scrollY)
+    return true
+  }
+  if(op==='finishday'){
+    if(dayProgress(Number(id)).ready)yearState().complete[id]=true
+    render(window.scrollY)
+    return true
+  }
+  return false
+}
+
+
 function dueCards(){
   const today=localDayNumber(new Date())
   return flashBank.filter(l=>state.cards?.[l.id]?.due<=today)
@@ -309,8 +420,9 @@ function mock(){
   if(!papers.length && m)return '<h1>Timed mock test</h1><p class="paper">Reload the archive to access your test.</p>'
   if(m && !m.finished)return '<h1>Test in progress</h1>'+action('testing','Resume test')
   const count=papers.filter(scorable).length
-  const sizes=[10,25,100].filter(n=>n<=count)
+  const sizes=[10,25,50,100,200].filter(n=>n<=count)
   return `<div class="testCover"><span class="scene timer"></span><div><h1>Timed mock test</h1><small>Mixed and subject tests</small></div></div>
+    ${row("exams","files","Choose a past paper or weekly exam","Timed sets with answer review")}
     ${m?.finished?row('results','award','Last result',m.ids.length+' questions · Review answers'):''}
     <div class="paper">
       <p>One minute per question. You can change your answers until submission. The timer continues if you leave the app.</p>
@@ -329,10 +441,14 @@ function finishTest(){
   m.finished=Math.min(Date.now(),m.end)
   state.mockReview ||= {}
   for(const [id,choice] of Object.entries(m.answers)){
+    if(!scorable(paperById.get(id)))continue
     state.mockReview[id]=paperById.get(id).k===choice
   }
-  m.points=m.ids.filter(id=>paperById.get(id).k===m.answers[id]).length
-  state.scores=[{date:m.finished,points:m.points,total:m.ids.length},...(state.scores||[])].slice(0,20)
+  const graded=m.ids.filter(id=>scorable(paperById.get(id)))
+  m.total=graded.length
+  m.points=graded.filter(id=>paperById.get(id).k===m.answers[id]).length
+  if(m.code)yearState().tests[m.code]=m.points+' / '+m.total
+  state.scores=[{date:m.finished,points:m.points,total:m.total},...(state.scores||[])].slice(0,20)
   write()
 }
 function clockTick(){
@@ -360,16 +476,16 @@ function testing(){
 function results(){
   finishTest()
   const m=state.mock
-  return `<h1>Test review</h1><div class="paper"><h1>${m.points} / ${m.ids.length} correct</h1>
-    <p>${m.ids.length-Object.keys(m.answers).length} skipped · Practice score</p>
+  return `<h1>Test review</h1><div class="paper"><h1>${m.points} / ${m.total??m.ids.length} correct</h1>
+    <p>${m.ids.length-Object.keys(m.answers).length} skipped · ${m.ids.length-(m.total??m.ids.length)} excluded · Practice score</p>
     ${action('mock','Choose another test')}</div>
     ${m.ids.map((id,i)=>{
       const q=paperById.get(id)
       const a=m.answers[id]
-      return `<details><summary>${i+1}. ${a===undefined?'Skipped':a===q.k?'Correct':'Incorrect'} · BCS ${id}</summary>
+      return `<details><summary>${i+1}. ${!scorable(q)?'Ungraded':a===undefined?'Skipped':a===q.k?'Correct':'Incorrect'} · BCS ${id}</summary>
         <p class="original">${escapeText(q.p)}</p>${q.img.map(p=>plate(p,'Question figure')).join('')}
         ${a===undefined?'':'<p>Your choice · '+escapeText(q.o[a])+'</p>'}
-        <b>Answer · ${escapeText(q.o[q.k])}</b><p>${escapeText(q.bn||q.e)}</p>
+        <b>${scorable(q)?'Answer':'Review only'} · ${q.k>=0?escapeText(q.o[q.k]):'No key'}</b><p>${escapeText(q.bn||q.e)}</p>
         ${q.sol.map(p=>plate(p,'Solution figure')).join('')}
         ${row('item:'+id+'~y'+q.y,'files','Open source question','Study separately')}</details>`
     }).join('')}`
@@ -447,20 +563,23 @@ function find(){
   const has = value => languageDigits(value).toLowerCase().normalize('NFC').includes(normalized)
   const cycle = normalized.replace(/^(bcs|বিসিএস)\s*/,'').replace(/(তম|th|st|nd|rd)?\s*(বিসিএস|bcs)?$/,'').trim()
   if(/^\d+$/.test(cycle) && Number(cycle)>=1 && Number(cycle)<=51){
+    if(Number(cycle)===51){matches.innerHTML=row('special51','files','BCS 51 · Medical Science','200 MCQs')+row('year:51','pen-tool','Adapted drills','Separate practice');return}
     if(pastBank.records.length && Number(cycle)>=10 && Number(cycle)<=50){matches.innerHTML=archiveRow('y'+cycle);return}
     matches.innerHTML = years.includes(cycle)?row('year:'+cycle,'files','BCS '+cycle,yearPack(cycle).length+' items'): '<p>এই পরীক্ষার প্রশ্ন এখনো সংগ্রহাধীন।</p>'
     return
   }
   const found = lessons.filter(l=>has([l.title,l.example,l.tip,l.concept,subjects[l.subject]].join(' ')))
+  const specialHits=sittings.guide.filter(q=>[q.topic,q.prompt,...q.options,q.note,'51.'+q.no].some(has))
   const qs = questions.filter(q=>has([q.prompt,q.why,q.answer,subjects[q.subject],q.id].join(' ')))
   const archive=papers.filter(q=>has([q.p,...q.o,q.e,q.bn,archiveNames[q.s],subjectLabels[q.s],q.id].join(' ')))
-  matches.innerHTML = (found.slice(0,15).map(l=>row('lesson:'+l.id,'book-open',l.title,subjects[l.subject])).join('')+
+  matches.innerHTML = (specialHits.slice(0,20).map(x=>row('q51:'+x.no,'files',escapeText(x.topic),'BCS 51 · '+x.no)).join('')+found.slice(0,15).map(l=>row('lesson:'+l.id,'book-open',l.title,subjects[l.subject])).join('')+
     (archive.length?'<h2>Past questions · '+archive.length+'</h2>'+archive.slice(0,35).map(q=>examRow(q,'all')).join(''):'')+
     qs.slice(0,30).map(optionRow).join(''))||'<p>কিছু পাওয়া যায়নি। অন্য শব্দ লিখুন।</p>'
 }
 function stage(subject){
   const qs = group(subject)
   return `<h1>${subjects[subject]}</h1>
+    ${subject===subjectOrder[10]?row('shelf:written','files','Written archive','83 common papers')+row('shelf:technical','library','Technical subjects','15 subject papers')+row('worked','book-open','Worked answers',sittings.written.length+' sample responses'):''}
     ${indexes['s'+subject]?.length?row('topics:'+subject,'list-checks','Topic drills','Past questions grouped by keyword'):''}
     ${row('deck:'+subject,'library','Flashcards',flashBank.filter(l=>l.subject===subject).length+' cards')}
     ${indexes['s'+subject]?.length?archiveRow('s'+subject):''}
@@ -533,7 +652,7 @@ function stats(){
 }
 function about(){
   let names = Object.keys(sources).filter(k=>isNaN(Number(k)))
-  return `<h1>About this edition</h1><div class="paper"><b>BCS Nexus · 0.3.0</b>
+  return `<h1>About this edition</h1><div class="paper"><b>BCS Nexus · 0.4.0</b>
   <p>${lessons.length} study notes and ${questions.length} adapted practice questions. Adapted coverage of BCS ${years.at(-1)}–${years[0]}. Earlier records, other sittings, written papers and technical subjects still require collection and review.</p>
   <p>প্রশ্ন ও বিকল্পগুলো অনুশীলনের জন্য পুনর্লিখিত। সমাধানগুলো সম্পাদকীয়। সরকারি উত্তরপত্র দিয়ে যাচাই বাকি। উৎস নম্বর সংশ্লিষ্ট তালিকার ক্রম নির্দেশ করে।</p>
   <p>Each item shows its reference and reasoning offline. Where available, a factual source is also included. URLs are selectable text. The app has no internet permission.</p>
@@ -627,7 +746,7 @@ function render(restore=0){
   if(state.mock&&!state.mock.finished&&Date.now()>=state.mock.end)finishTest()
   document.body.dataset.tab=name
   header(root?name==='home'?'BCS Nexus':tabs[name][1]:'BCS Nexus',root)
-  const screens = {topics,practice,bookmarks,reviewdesk,decks,recall,mock,testing,results,home,plan:goalsPage,badges:awardsPage,library,years:archiveIndex,adapted,catalog:archiveCatalog,paper:examPage,item:examItem,credits:creditPage,stage,lesson:note,week,stats,about,quiz,score,resume,
+  const screens = {annual,daily,exams,brief,shelf,sheet,worked,special51,comparison51,q51,topics,practice,bookmarks,reviewdesk,decks,recall,mock,testing,results,home,plan:goalsPage,badges:awardsPage,library,years:archiveIndex,adapted,catalog:archiveCatalog,paper:examPage,item:examItem,credits:creditPage,stage,lesson:note,week,stats,about,quiz,score,resume,
     saved:()=>list('Saved questions',savedPack(),'saved'),
     wrong:()=>list('Review mistakes',wrong(),'wrong'),
     year:y=>list(y+' BCS',yearPack(y),'year:'+y)}
@@ -683,6 +802,8 @@ document.addEventListener('click',event=>{
   const [op,id,extra]=target.split(':')
   const session=state.session
   if(op==='expand'){button.classList.toggle('zoom');return}
+  if(annualAction(op,id,extra))return
+  if(sittingAction(op,id,extra))return
   if(studioAction(op,id,extra))return
   if(paperAction(op,id,extra))return
   switch(op){

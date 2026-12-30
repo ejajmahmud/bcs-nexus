@@ -6,15 +6,25 @@
 
 The app includes original Bangla study notes, practice adapted from past BCS topics, a 1–1,095 day plan, daily streaks, completion badges, a revision schedule, local drafts and mistake review. In **Papers**, search by cycle number in Bangla or English. The practice questions use rewritten wording and choices. They are separate from any privately sourced archive. Editorial answers still require official-key review.
 
+## BCS 365 and the offline archive
+
+Choose **Study plan** for the year, or the cover on Home to open the first unfinished day. Each day includes a reading and 14–15 past questions once the full bank is installed. The 409 reading assignments draw on 100 lessons, 220 adapted exercises and 89 written solutions or outlines. The 52 optional weekly tests reuse that week's questions. Exam hall also has a timed mode for each of the 41 past sets. Practice timing is one minute per question. Unresolved keys stay out of scores.
+
+The 51st special medical set has 200 prompts with Bangla explanations, 144 provisional scored answers and 56 held for review. Comparison and paper source details are available in the app. Dental coverage and official keys are incomplete.
+
+**Papers → লিখিত ও পদসংশ্লিষ্ট প্রশ্নপত্র → Install study pack** accepts a local `.bcspack` on the study site. The importer checks the complete file before caching the bank, 799 figures and 248 pages from 83 written papers, 15 technical papers and one special set. The debug build includes these files directly. Browser storage is local to the browser profile and site. Removing site data clears downloads and study progress. The repository contains the reader, the inventory, source references and study notes. The original third-party page images and personal builds stay outside the repository.
+
 ## Practice studio
 
 Use the [updated dashboard](https://ejajmahmud.github.io/bcs-nexus/study.html) to open the question bank, a subject, or a mixed set. Home search includes transcribed questions, lessons, adapted exercises and year numbers. Topic drills are keyword matches across the bank. Topics overlap.
 
-* **Timed tests** draw 10, 25 or 100 questions from the eligible two-source pool. A subject test uses 10. You can revisit and change choices until time expires or you submit. Scores are for practice, one point per correct answer. The last test keeps a question-by-question review, and the last 20 scores are saved locally.
+* **Timed tests** draw 10, 25, 50, 100 or 200 questions from the eligible two-source pool. A subject test uses 10. You can revisit and change choices until time expires or you submit. Scores are for practice, one point per correct answer. The last test keeps a question-by-question review, and the last 20 scores are saved locally.
 * **Flashcards** use the 100 lesson concepts and the explanations from 220 adapted exercises. Review intervals are 1, 3 and 7 days. The 320 cards reuse those materials.
 * **Saved resources** brings past-paper bookmarks, adapted questions and your own lesson notes together.
 
 The app packages Plus Jakarta Sans and Noto Sans Bengali locally. Their license files are included alongside the fonts.
+
+Bangla typography uses **Li Shohid Shafkat Samir Unicode**, copyright 2024 Lipighor Font Foundry, shared here with project-owner-confirmed permission. [Web font- lipighor.com](https://lipighor.com/). Separate font licenses apply.
 
 ## Offline use
 

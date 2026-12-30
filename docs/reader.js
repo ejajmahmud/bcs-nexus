@@ -34,6 +34,7 @@ for (const q of papers){
 }
 for (const e of pastBank.exams) indexes['y'+e.y].sort((a,b)=>a.n-b.n)
 function collection(id){
+  if(id.startsWith('daily'))return practiceFor(Number(id.slice(5)))
   const u=archiveState()
   if(id==='testerrors')return papers.filter(q=>state.mockReview?.[q.id]===false)
   if(id==='stars')return u.stars.map(k=>paperById.get(k)).filter(Boolean)
@@ -44,6 +45,7 @@ function collection(id){
   return indexes[id]||[]
 }
 function packLabel(id){
+  if(id.startsWith('daily'))return 'Day '+id.slice(5)+' · BCS 365'
   if(id.startsWith('t') && topicNames[id])return topicNames[id]
   const names={testerrors:'Test mistakes',all:'সব প্রতিলিপি',stars:'সংরক্ষিত প্রশ্ন',issues:'পুনরীক্ষণ',different:'উত্তরে অমিল',miss:'ভুলের খাতা',unseen:'অনুত্তরিত'}
   if(id.startsWith('y'))return 'BCS '+id.slice(1)+' · '+paperName(id.slice(1))
@@ -63,10 +65,11 @@ function archiveProgress(){
     row('paper:miss','refresh-cw','Review paper mistakes',(eligible.length-right.length)+' to review')+'</div>'
 }
 function archiveIndex(){
-  if(!papers.length)return adapted()
+  if(!papers.length)return paperEntry()+adapted()
   const u=archiveState()
   return `<div class="testCover archiveCover"><span class="scene planet" aria-hidden="true"></span><div><h1>BCS papers</h1><small>বিগত প্রশ্নপত্র · ${pastBank.exams.length} sets</small></div></div>
     ${paperSearch()}<section id="paperOverview">
+    ${paperEntry()}
     ${u.pinned?row('item:'+u.pinned,'play','পড়া চালিয়ে যান','BCS '+u.pinned.split('~')[0]):''}
     <div class="paper"><strong>${papers.length.toLocaleString('en')} প্রশ্ন · ১০ম–৫০তম</strong>
     <p class="sub">প্রতি পরীক্ষার একটি সংগৃহীত সেট। হুবহু স্ক্যান ও পিএসসির সরকারি উত্তরপত্রের সঙ্গে যাচাই বাকি।</p>
@@ -75,8 +78,8 @@ function archiveIndex(){
     ${tile('paper:miss','refresh-cw','ভুল অনুশীলন',collection('miss').length+' প্রশ্ন')}${tile('adapted','pen-tool','Adapted practice',questions.length+' items · Includes 51')}</div>
     ${row('topics','list-checks','Topic drills',Object.keys(topicNames).length+' keyword groups')}
     ${archiveRow('unseen')}
-    <h2>পরীক্ষা অনুযায়ী</h2><p class="sub">৫১তম বিশেষের জন্য আলাদা অনুশীলন আছে। পূর্ণ প্রতিলিপি ও পদসংশ্লিষ্ট অংশের যাচাই বাকি।</p>
-    ${row('year:51','pen-tool','৫১তম বিশেষ · Adapted only',yearPack('51').length+' অনুশীলন')}
+    <h2>পরীক্ষা অনুযায়ী</h2><p class="sub">৫১তম বিশেষের মেডিকেল সেট উপরে আলাদা দেওয়া আছে। নিচের অনুশীলন আলাদাভাবে লেখা।</p>
+    ${row('year:51','pen-tool','৫১তম বিশেষ · Adapted drills',yearPack('51').length+' অনুশীলন')}
     ${pastBank.exams.slice().reverse().map(e=>archiveRow('y'+e.y)).join('')}
     </section>`
 }
@@ -164,7 +167,9 @@ function examItem(route){
   u.pinned=route
   u.place[pack]=id
   const keyText=q.k<0?'উত্তর অনির্ধারিত':bnLetters[q.k]+' · '+escapeText(q.o[q.k])
-  return `<div class="between"><b>BCS ${q.y} · প্রশ্ন ${q.n}</b>
+  return `
+    ${pack.startsWith('daily')?command('daily:'+pack.slice(5),'← Day '+pack.slice(5)):''}
+    <div class="between"><b>BCS ${q.y} · প্রশ্ন ${q.n}</b>
     <button class="circle" data-action="pin" aria-label="Bookmark transcription" aria-pressed="${star}">${icon(star?'bookmark-check':'bookmark')}</button></div>
     <span class="tag">${archiveNames[q.s]}</span> <small>${studyKey(q)}</small>
     ${labels.length?'<aside class="explain">'+labels.map(f=>reasons[f]).join(' ')+'</aside>':''}

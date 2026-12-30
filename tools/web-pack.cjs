@@ -41,6 +41,6 @@ for(const exam of imported.exams){
 write('coverage.csv',rows.join('\n')+'\n')
 write('previous.js','const packManifest = '+JSON.stringify(meta)+'\n')
 write('review.js',read(parent+'review.js'))
-write('study.js',read('web/study.js'))
+write('study.js',read('web/study-file.js')+'\n'+read('web/study.js'))
 return root+'images/'
 }
