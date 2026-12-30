@@ -8,7 +8,9 @@ The app includes original Bangla study notes, practice adapted from past BCS top
 
 ## Offline use
 
-Open the site once and wait for the offline-ready message. Add it to your home screen from a supported browser. Browser storage keeps bookmarks and notes local to this origin. Clearing site data removes them. The app sends no study answers to a server. GitHub Pages serves the static files.
+The [exam inventory](docs/coverage.csv) shows scoring and answer-review counts for each collected sitting. The library now has 100 lessons in 12 categories, including written responses and viva practice. Two of the new lessons draw on [article 7 of the Constitution](https://bdlaws.minlaw.gov.bd/act-367/section-24555.html) and [article 18 of the UN Charter](https://legal.un.org/repertory/art18.shtml).
+
+Wait for App cached and the question count, then tap Save figures offline and wait for the completion message. Add it to your home screen from a supported browser. Browser storage keeps bookmarks and notes local to this origin. Clearing site data removes them. The app sends no study answers to a server. GitHub Pages serves the static files.
 
 ## Build
 

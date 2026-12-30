@@ -18,6 +18,7 @@ for(const q of questions){
   assert(q.choices.includes(q.answer))
   count[q.cycle]=(count[q.cycle]||0)+1
 }
+assert.equal(new Set(lessons.map(l=>l.title)).size,lessons.length)
 for(const note of lessons){
   assert(subjects[note.subject] && note.title && note.concept && note.example && note.tip,note.id)
   if(note.link)assert(ids.has(note.link),note.title)

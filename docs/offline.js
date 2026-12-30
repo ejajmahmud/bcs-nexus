@@ -6,7 +6,7 @@ if('serviceWorker' in navigator){
   })
   navigator.serviceWorker.ready.then(()=>{
     const notice=document.querySelector('#offline-info')
-    if(notice)notice.textContent='Offline ready · অফলাইনে পড়ুন'
+    if(notice)notice.textContent=document.querySelector('#photos')?'App cached · অ্যাপ সংরক্ষিত':'Offline ready · অফলাইনে পড়ুন'
   })
 }
 

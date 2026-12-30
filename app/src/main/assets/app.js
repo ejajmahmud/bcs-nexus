@@ -131,7 +131,9 @@ function note(id){
   return `<div class="eyebrow">${subjects[l.subject]}</div><h1>${l.title}</h1>
     <div class="paper"><h3>মূল ধারণা</h3><p>${l.concept}</p>
     <aside class="explain"><b>উদাহরণ</b><p>${l.example}</p></aside>
-    <h2>মনে রাখুন</h2><p>${l.tip}</p></div>
+    <h2>মনে রাখুন</h2><p>${l.tip}</p>
+    ${l.id==='note55'?'<code>https://bdlaws.minlaw.gov.bd/act-367/section-24555.html</code>':''}
+    ${l.id==='note79'?'<code>https://legal.un.org/repertory/art18.shtml</code>':''}</div>
     <label for="draft">আমার নোট</label><textarea id="draft" placeholder="এখানে লিখুন…">${escapeText(state.notes[id]||'')}</textarea>
     <small>Saved on this device</small>
     ${action('done:'+id,state.done.includes(id)?'Mark as unread':'Complete lesson')}

@@ -71,6 +71,7 @@ function archiveIndex(){
     ${row('credits','library','উত্তর যাচাই ও উৎস',totals.agreed+' মিল · '+collection('different').length+' অমিল')}</div>
     <div class="grid">${tile('catalog','book-open','বিষয় অনুসারে','১০টি বিষয়')}${tile('paper:stars','bookmark','সংরক্ষিত',u.stars.length+' প্রশ্ন')}
     ${tile('paper:miss','refresh-cw','ভুল অনুশীলন',collection('miss').length+' প্রশ্ন')}${tile('adapted','pen-tool','Adapted practice',questions.length+' items · Includes 51')}</div>
+    ${archiveRow('unseen')}
     <h2>পরীক্ষা অনুযায়ী</h2><p class="sub">৫১তম বিশেষের জন্য আলাদা অনুশীলন আছে। পূর্ণ প্রতিলিপি ও পদসংশ্লিষ্ট অংশের যাচাই বাকি।</p>
     ${row('year:51','pen-tool','৫১তম বিশেষ · Adapted only',yearPack('51').length+' অনুশীলন')}
     ${pastBank.exams.slice().reverse().map(e=>archiveRow('y'+e.y)).join('')}
@@ -134,12 +135,22 @@ function examPage(id){
   ${index+30<list.length?command('offset:'+(index+30),'পরের পাতা →'):''}</div></section>`
 }
 const command=(target,title)=>`<button class="link" data-action="${target}">${title}</button>`
-const plate=(path,alt)=>`<button class="plate" data-action="expand" aria-label="${alt}"><img alt="${alt}" src="${globalThis.studyPhoto?globalThis.studyPhoto(path):path}"></button>`
+const plate=(path,alt)=>`<button class="plate" data-action="expand" aria-label="${alt}"><img alt="${alt}" ${globalThis.studyPhoto?'crossorigin="anonymous" referrerpolicy="no-referrer"':''} src="${globalThis.studyPhoto?globalThis.studyPhoto(path):path}"></button>`
+// Keep a cursor after a correct retry, an answer in Unseen or an unstar.
+function readingList(pack,id){
+  const list=collection(pack)
+  const current=paperById.get(id)
+  if(list.includes(current))return list
+  if(pack==='stars')return [current,...list]
+  const at=list.findIndex(q=>q.y>current.y || (q.y===current.y && q.n>current.n))
+  list.splice(at<0?list.length:at,0,current)
+  return list
+}
 function examItem(route){
   const [id,pack]=route.split('~')
   const u=archiveState()
   const q=paperById.get(id)
-  const list=collection(pack)
+  const list=readingList(pack,id)
   const i=list.indexOf(q)
   const selected=u.picks[id]
   const visible=selected!==undefined
@@ -205,7 +216,7 @@ function paperAction(op,id){
   const [code,pack]=route.split('~')
   const u=archiveState()
   if(op==='shift'){
-    const list=collection(pack)
+    const list=readingList(pack,code)
     const index=list.findIndex(q=>q.id===code)
     const next=list[index+Number(id)]
     if(next && index!==-1){page='item:'+next.id+'~'+pack;render()}

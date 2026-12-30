@@ -1,6 +1,7 @@
 // Each cache contains one complete, self-consistent study edition.
 const version='nexus-public-__REVISION__'
 const assets=__FILES__
+const figures=__FIGURES__
 const scoped=path=>new URL(path,self.registration.scope).href
 const known=new Set(assets.map(scoped))
 self.addEventListener('install',event=>{
@@ -20,6 +21,10 @@ self.addEventListener('fetch',event=>{
   const r=event.request
   if(r.method!=='GET')return
   const url=new URL(r.url)
+  if(figures && r.destination==='image' && url.href.startsWith(figures)){
+    event.respondWith(caches.match(r).then(hit=>hit||fetch(r)))
+    return
+  }
   url.search=''
   if(url.href===self.registration.scope)url.pathname+='index.html'
   if(!known.has(url.href))return

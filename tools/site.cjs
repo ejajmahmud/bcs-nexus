@@ -20,7 +20,7 @@ for (const file of ['offline.js','site.webmanifest','nexus-192.png','nexus-512.p
   write(file,fs.readFileSync('web/'+file))
 }
 const studyBuild=process.argv.includes('--study')
-if(studyBuild)require('./web-pack.cjs')({fs,write,read,crypto})
+const figures=studyBuild?require('./web-pack.cjs')({fs,write,read,crypto}):''
 let html=read(main+'index.html')
   .replace("connect-src 'none';","connect-src 'self'; worker-src 'self'; manifest-src 'self';")
   .replace('</head>',`<meta name="theme-color" content="#f8f5fd">
@@ -41,13 +41,18 @@ write('index.html',html)
 write('study.html',html)
 write('app.css',read(main+'app.css')+'\n#offline-info{position:relative;margin:-109px auto 0;text-align:center;font-size:12px;color:#605874;pointer-events:none}\n')
 const files=[...assets,'study.html','previous.js','review.js','site.webmanifest','nexus-192.png','nexus-512.png','offline.js'].sort()
-if(studyBuild) files.push('study.js')
+if(studyBuild) files.push('study.js','coverage.csv')
 const hash=crypto.createHash('sha256')
 for(const name of files)hash.update(fs.readFileSync(path.join(dest,name)))
 hash.update(read('web/worker.template'))
 const revision=hash.digest('hex').slice(0,14)
-write('worker.js',read('web/worker.template').replace('__REVISION__',revision).replace('__FILES__',JSON.stringify(files)))
+write('worker.js',read('web/worker.template').replace('__REVISION__',revision)
+  .replace('__FIGURES__',JSON.stringify(figures)).replace('__FILES__',JSON.stringify(files)))
 write('.nojekyll','')
 const allow=new Set([...files,'.nojekyll','worker.js'])
-for(const name of fs.readdirSync(dest))if(!allow.has(name)&&name==='study.js'&&!studyBuild)fs.unlinkSync(path.join(dest,name));else if(!allow.has(name))throw Error('Unexpected file in docs: '+name)
+for(const name of fs.readdirSync(dest)){
+  if(allow.has(name))continue
+  if(!studyBuild && ['study.js','coverage.csv'].includes(name))fs.unlinkSync(path.join(dest,name))
+  else throw Error('Unexpected file in docs: '+name)
+}
 console.log('Web app',revision,'·',files.length,'offline files')

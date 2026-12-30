@@ -41,6 +41,19 @@ async function test(){
   const t=w.goStudy()
   assert.equal(t.papers.length,5350,doc.querySelector('#download-status').textContent)
   assert.equal(recorded.size,1)
+  const figure=t.papers.find(q=>q.img.length)
+  const imageURL=w.studyPhoto(figure.img[0])
+  let listener
+  const worker={registration:{scope:'https://demo.invalid/bcs-nexus/'},addEventListener:(type,handler)=>{
+    if(type==='fetch')listener=handler
+  }}
+  require('node:vm').runInNewContext(read('worker.js'),{
+    self:worker,URL,caches:{match:async req=>req.url===imageURL?'saved':undefined},
+    fetch:()=>{throw Error('Browser is offline')}
+  })
+  let image
+  listener({request:{url:imageURL,destination:'image',method:'GET'},respondWith:reply=>{image=reply}})
+  assert.equal(await image,'saved')
   assert(!doc.body.textContent.includes('undefined'))
   click('plan')
   click('duration:60')
@@ -49,7 +62,7 @@ async function test(){
   doc.querySelector('#duration').requestSubmit()
   assert.equal(t.state.prep.days,60)
   assert.equal(t.progressModel().remaining,60)
-  assert.equal(t.progressModel().all,5625)
+  assert.equal(t.progressModel().all,5670)
   click('todayUnit')
   assert.equal(doc.querySelectorAll('.option').length,4)
   click('choose:0')
@@ -65,11 +78,18 @@ async function test(){
   click('choose:2')
   assert(doc.querySelector('.explain[role="status"]').textContent.includes('দক্ষিণ-পূর্ব'))
   assert.equal(t.progressModel().count,2)
+  click('years')
+  click('paper:unseen')
+  const [first,second]=doc.querySelectorAll('#paperOverview [data-action^="item:"]')
+  first.click()
+  click('choose:1')
+  click('shift:1')
+  assert.equal(t.state.paper.pinned,second.dataset.action.slice(5))
   click('home')
   click('plan')
   click('duration:30')
   doc.querySelector('#duration').requestSubmit()
-  assert.equal(t.progressModel().count,2)
+  assert.equal(t.progressModel().count,3)
   t.state.activity[t.dayKey(t.dayAt(-1))]={sample:'new'}
   assert.equal(t.currentStreak(),2)
   t.state.activity[t.dayKey(t.dayAt(-3))]={other:'new'}

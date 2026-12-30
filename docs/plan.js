@@ -44,11 +44,12 @@ function progressModel(){
   const remaining=plan ? plan.days-(localDayNumber(new Date())-plan.start) : 0
   const today=Object.keys(state.activity?.[dayKey(new Date())]||{}).length
   const achieved=Object.entries(state.activity?.[dayKey(new Date())]||{}).filter(([k,v])=>v==='new'&&marked.has(k)).length
-  const quota=Math.ceil((left.length+achieved)/Math.max(remaining,1))
+  const unavailable=typeof packManifest==='undefined'?0:Math.max(0,packManifest.count-papers.length)
+  const quota=Math.ceil((left.length+unavailable+achieved)/Math.max(remaining,1))
   const byPaper=new Map()
   for (const q of papers) if(marked.has('a.'+q.id))byPaper.set(q.y,(byPaper.get(q.y)||0)+1)
   const finished=pastBank.exams.filter(e=>byPaper.get(e.y)===e.size)
-  return {all:units.length,count:units.length-left.length,left:left.length,next:left[0],remaining,today,quota,achieved,finished}
+  return {all:units.length+unavailable,count:units.length-left.length,left:left.length+unavailable,next:left[0],remaining,today,quota,achieved,finished}
 }
 function launchStudy(id){
   const [type,...parts] = id.split('.')

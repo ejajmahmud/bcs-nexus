@@ -54,6 +54,15 @@ public final class OfflineCheck extends Instrumentation {
         try {
             launch();
             evaluate("document.querySelector('[data-action=years]').click()");
+            if ("true".equals(evaluate("!!document.querySelector('[data-action=adapted]')"))) {
+                expect("document.querySelectorAll('[data-action^=\"paper:y\"]').length===41");
+                evaluate("document.querySelector('[data-action=\"paper:y46\"]').click()");
+                evaluate("document.querySelector('[data-action=\"item:46.16~y46\"]').click()");
+                evaluate("document.querySelector('[data-action=\"choose:2\"]').click()");
+                expect("document.querySelector('.explain') && !document.querySelector('.option.right')");
+                evaluate("document.querySelector('[data-action=years]').click()");
+                evaluate("document.querySelector('[data-action=adapted]').click()");
+            }
             expect("document.querySelectorAll('[data-action^=\"year:\"]').length>=42");
             evaluate("document.querySelector('[data-action=\"year:51\"]').click()");
             expect("document.body.innerText.includes('Special MCQ')");

@@ -1,6 +1,7 @@
 // Each cache contains one complete, self-consistent study edition.
-const version='nexus-public-a573132a7a2ba4'
-const assets=["LUCIDE-LICENSE.txt","app.css","app.js","bank.js","checks.js","icons.js","index.html","nexus-192.png","nexus-512.png","offline.js","plan.js","previous.js","reader.js","review.js","site.webmanifest","study.html","study.js"]
+const version='nexus-public-f0b6212f8af52b'
+const assets=["LUCIDE-LICENSE.txt","app.css","app.js","bank.js","checks.js","icons.js","index.html","nexus-192.png","nexus-512.png","offline.js","plan.js","previous.js","reader.js","review.js","site.webmanifest","study.html","study.js","coverage.csv"]
+const figures="https://raw.githubusercontent.com/SangbitDas/bcs-dataset/554ae8c8bed2c9bf650345dc7b1794a45bcdcb86/images/"
 const scoped=path=>new URL(path,self.registration.scope).href
 const known=new Set(assets.map(scoped))
 self.addEventListener('install',event=>{
@@ -20,6 +21,10 @@ self.addEventListener('fetch',event=>{
   const r=event.request
   if(r.method!=='GET')return
   const url=new URL(r.url)
+  if(figures && r.destination==='image' && url.href.startsWith(figures)){
+    event.respondWith(caches.match(r).then(hit=>hit||fetch(r)))
+    return
+  }
   url.search=''
   if(url.href===self.registration.scope)url.pathname+='index.html'
   if(!known.has(url.href))return

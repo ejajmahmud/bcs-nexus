@@ -26,7 +26,21 @@ for(const q of JSON.parse(raw).questions){
 }
 meta.plates=[...unique]
 if(meta.plates.length!==799||meta.count!==5350)throw Error('Inventory mismatch')
+const archive=vm.runInNewContext([read(parent+'previous.js'),read(parent+'review.js'),
+  read('app/src/main/assets/reader.js'), '({papers,scorable,externalReview})'].join('\n'))
+const rows=['BCS,Transcriptions,Source key missing,Two sources agree,Keys conflict,Scored,Diagram-only explanation,Bangla supplements']
+for(const exam of imported.exams){
+  const records=archive.papers.filter(q=>q.y===exam.y)
+  if(records.length!==exam.size || new Set(records.map(q=>q.n)).size!==exam.size)throw Error('Bad sitting '+exam.y)
+  const count=predicate=>records.filter(predicate).length
+  const outcome=q=>archive.externalReview.outcomes[q.id]?.[0]
+  rows.push([exam.y,records.length,count(q=>q.k<0),count(q=>outcome(q)==='agree'),
+    count(q=>outcome(q)==='conflict'),count(archive.scorable),
+    count(q=>q.sol.length&&!q.e&&!q.bn),count(q=>q.bn)].join(','))
+}
+write('coverage.csv',rows.join('\n')+'\n')
 write('previous.js','const packManifest = '+JSON.stringify(meta)+'\n')
 write('review.js',read(parent+'review.js'))
 write('study.js',read('web/study.js'))
+return root+'images/'
 }
