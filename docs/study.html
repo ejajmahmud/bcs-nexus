@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https://raw.githubusercontent.com; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; img-src 'self' data: https://raw.githubusercontent.com; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>BCS Nexus</title>
 <link rel="stylesheet" href="app.css">
 <script defer src="icons.js"></script>
@@ -14,6 +14,7 @@
 
 
 <script defer src="study.js"></script>
+<link rel="stylesheet" href="studio.css">
 <meta name="theme-color" content="#f8f5fd">
 <link rel="manifest" href="site.webmanifest">
 <link rel="icon" href="nexus-192.png">
@@ -22,7 +23,7 @@
 <body>
 <div id="shell">
 <header id="top"></header>
-<div id="pack-status" role="status"><span id="download-status">প্রশ্নপত্র লোড হচ্ছে…</span> <button id="photos" hidden></button></div><main id="body"><div class="loadingCard">BCS Nexus<progress></progress></div></main>
+<main id="body"><div class="loadingCard">BCS Nexus<progress></progress></div></main><div id="pack-status" role="status"><span id="download-status">প্রশ্নপত্র লোড হচ্ছে…</span> <button id="photos" hidden></button></div>
 <nav id="nav" aria-label="Main navigation"></nav>
 </div>
 <footer id="offline-info" role="status"></footer>

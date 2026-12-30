@@ -10,7 +10,8 @@ const publicPack='app/src/release/assets/'
 const write=(name,contents)=>fs.writeFileSync(path.join(dest,name),contents)
 const read=path=>fs.readFileSync(path,'utf8')
 const assets=['index.html','app.css','app.js','reader.js','plan.js','icons.js','bank.js','checks.js','LUCIDE-LICENSE.txt']
-for (const file of assets) write(file,read(main+file))
+assets.push(...["studio.png","latin.woff2","bengali.woff2","latin-license.txt","bengali-license.txt","studio.css"])
+for (const file of assets) write(file,fs.readFileSync(main+file))
 for (const file of ['previous.js','review.js']) {
   const data=read(publicPack+file)
   if(data.length>200) throw Error('Production pack must be empty')
@@ -35,7 +36,7 @@ if(studyBuild){
     .replace('<script defer src="reader.js"></script>','')
     .replace('<script defer src="plan.js"></script>','')
     .replace('<script defer src="app.js"></script>','<script defer src="study.js"></script>')
-    .replace('<main id="body"></main>', '<div id="pack-status" role="status"><span id="download-status">প্রশ্নপত্র লোড হচ্ছে…</span> <button id="photos" hidden></button></div><main id="body"><div class="loadingCard">BCS Nexus<progress></progress></div></main>')
+    .replace('<main id="body"></main>', '<main id="body"><div class="loadingCard">BCS Nexus<progress></progress></div></main><div id="pack-status" role="status"><span id="download-status">প্রশ্নপত্র লোড হচ্ছে…</span> <button id="photos" hidden></button></div>')
 }
 write('index.html',html)
 write('study.html',html)

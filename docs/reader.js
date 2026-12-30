@@ -35,6 +35,7 @@ for (const q of papers){
 for (const e of pastBank.exams) indexes['y'+e.y].sort((a,b)=>a.n-b.n)
 function collection(id){
   const u=archiveState()
+  if(id==='testerrors')return papers.filter(q=>state.mockReview?.[q.id]===false)
   if(id==='stars')return u.stars.map(k=>paperById.get(k)).filter(Boolean)
   if(id==='issues')return papers.filter(q=>reviewTags(q).length)
   if(id==='different')return papers.filter(q=>externalReview.outcomes[q.id]?.[0]==='conflict')
@@ -43,7 +44,8 @@ function collection(id){
   return indexes[id]||[]
 }
 function packLabel(id){
-  const names={all:'সব প্রতিলিপি',stars:'সংরক্ষিত প্রশ্ন',issues:'পুনরীক্ষণ',different:'উত্তরে অমিল',miss:'ভুলের খাতা',unseen:'অনুত্তরিত'}
+  if(id.startsWith('t') && topicNames[id])return topicNames[id]
+  const names={testerrors:'Test mistakes',all:'সব প্রতিলিপি',stars:'সংরক্ষিত প্রশ্ন',issues:'পুনরীক্ষণ',different:'উত্তরে অমিল',miss:'ভুলের খাতা',unseen:'অনুত্তরিত'}
   if(id.startsWith('y'))return 'BCS '+id.slice(1)+' · '+paperName(id.slice(1))
   return names[id]||archiveNames[id.slice(1)]
 }
@@ -63,7 +65,7 @@ function archiveProgress(){
 function archiveIndex(){
   if(!papers.length)return adapted()
   const u=archiveState()
-  return `<h1>BCS papers<br><b>বিগত প্রশ্নপত্র</b></h1>
+  return `<div class="testCover archiveCover"><span class="scene planet" aria-hidden="true"></span><div><h1>BCS papers</h1><small>বিগত প্রশ্নপত্র · ${pastBank.exams.length} sets</small></div></div>
     ${paperSearch()}<section id="paperOverview">
     ${u.pinned?row('item:'+u.pinned,'play','পড়া চালিয়ে যান','BCS '+u.pinned.split('~')[0]):''}
     <div class="paper"><strong>${papers.length.toLocaleString('en')} প্রশ্ন · ১০ম–৫০তম</strong>
@@ -71,6 +73,7 @@ function archiveIndex(){
     ${row('credits','library','উত্তর যাচাই ও উৎস',totals.agreed+' মিল · '+collection('different').length+' অমিল')}</div>
     <div class="grid">${tile('catalog','book-open','বিষয় অনুসারে','১০টি বিষয়')}${tile('paper:stars','bookmark','সংরক্ষিত',u.stars.length+' প্রশ্ন')}
     ${tile('paper:miss','refresh-cw','ভুল অনুশীলন',collection('miss').length+' প্রশ্ন')}${tile('adapted','pen-tool','Adapted practice',questions.length+' items · Includes 51')}</div>
+    ${row('topics','list-checks','Topic drills',Object.keys(topicNames).length+' keyword groups')}
     ${archiveRow('unseen')}
     <h2>পরীক্ষা অনুযায়ী</h2><p class="sub">৫১তম বিশেষের জন্য আলাদা অনুশীলন আছে। পূর্ণ প্রতিলিপি ও পদসংশ্লিষ্ট অংশের যাচাই বাকি।</p>
     ${row('year:51','pen-tool','৫১তম বিশেষ · Adapted only',yearPack('51').length+' অনুশীলন')}

@@ -39,6 +39,7 @@ function progressModel(){
   ]
   const marked=new Set([...state.done.map(id=>'l.'+id),
     ...Object.keys(state.attempts).map(id=>'p.'+id),
+    ...Object.keys(state.mockReview||{}).filter(id=>paperById.has(id)).map(id=>'a.'+id),
     ...Object.entries(state.paper?.picks||{}).filter(([,n])=>n>=0&&n<4).map(([id])=>'a.'+id)])
   const left=units.filter(k=>!marked.has(k))
   const remaining=plan ? plan.days-(localDayNumber(new Date())-plan.start) : 0

@@ -22,6 +22,10 @@ public final class MainActivity extends Activity {
         FILES.put("previous.js", "text/javascript");
         FILES.put("review.js", "text/javascript");
         FILES.put("plan.js", "text/javascript");
+        FILES.put("studio.png", "image/png");
+        FILES.put("latin.woff2", "font/woff2");
+        FILES.put("bengali.woff2", "font/woff2");
+        FILES.put("studio.css", "text/css");
         FILES.put("app.css", "text/css");
         FILES.put("app.js", "text/javascript");
         FILES.put("icons.js", "text/javascript");
@@ -65,7 +69,7 @@ public final class MainActivity extends Activity {
                 }
                 if (FILES.containsKey(file)) {
                     try {
-                        return new WebResourceResponse(FILES.get(file), "UTF-8", getAssets().open(file));
+                        return new WebResourceResponse(FILES.get(file), file.endsWith(".woff2") || file.endsWith(".png") ? null : "UTF-8", getAssets().open(file));
                     } catch (IOException ignored) {
                         // A missing resource must fail locally.
                     }

@@ -6,6 +6,16 @@
 
 The app includes original Bangla study notes, practice adapted from past BCS topics, a 1–1,095 day plan, daily streaks, completion badges, a revision schedule, local drafts and mistake review. In **Papers**, search by cycle number in Bangla or English. The practice questions use rewritten wording and choices. They are separate from any privately sourced archive. Editorial answers still require official-key review.
 
+## Practice studio
+
+Use the [updated dashboard](https://ejajmahmud.github.io/bcs-nexus/study.html) to open the question bank, a subject, or a mixed set. Home search includes transcribed questions, lessons, adapted exercises and year numbers. Topic drills are keyword matches across the bank. Topics overlap.
+
+* **Timed tests** draw 10, 25 or 100 questions from the eligible two-source pool. A subject test uses 10. You can revisit and change choices until time expires or you submit. Scores are for practice, one point per correct answer. The last test keeps a question-by-question review, and the last 20 scores are saved locally.
+* **Flashcards** use the 100 lesson concepts and the explanations from 220 adapted exercises. Review intervals are 1, 3 and 7 days. The 320 cards reuse those materials.
+* **Saved resources** brings past-paper bookmarks, adapted questions and your own lesson notes together.
+
+The app packages Plus Jakarta Sans and Noto Sans Bengali locally. Their license files are included alongside the fonts.
+
 ## Offline use
 
 The [exam inventory](docs/coverage.csv) shows scoring and answer-review counts for each collected sitting. The library now has 100 lessons in 12 categories, including written responses and viva practice. Two of the new lessons draw on [article 7 of the Constitution](https://bdlaws.minlaw.gov.bd/act-367/section-24555.html) and [article 18 of the UN Charter](https://legal.un.org/repertory/art18.shtml).
