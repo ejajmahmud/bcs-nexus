@@ -2,17 +2,17 @@
 
 [Try the study app](https://ejajmahmud.github.io/bcs-nexus/) · বাংলা পাঠ, বিষয়ভিত্তিক অনুশীলন ও ব্যাখ্যা
 
-**Papers opens 5,350 transcribed MCQs from BCS 10–50.** The site retrieves the pinned question file directly from the [community source](https://github.com/SangbitDas/bcs-dataset) and checks its SHA-256 before opening it. Select Save figures offline to cache 799 question and solution diagrams. Adapted sets are a separate practice mode.
+**BCS 365** organizes study by exam, subject and date. It includes 5,350 transcribed preliminary questions, written papers, technical material and the 51st specialist medical and dental sections. Web and Android editions use the same study catalogue.
 
 The app includes original Bangla study notes, practice adapted from past BCS topics, a 1–1,095 day plan, daily streaks, completion badges, a revision schedule, local drafts and mistake review. In **Papers**, search by cycle number in Bangla or English. The practice questions use rewritten wording and choices. They are separate from any privately sourced archive. Editorial answers still require official-key review.
 
 ## BCS 365 and the offline archive
 
-Choose **Study plan** for the year, or the cover on Home to open the first unfinished day. Each day includes a reading and 14–15 past questions once the full bank is installed. The 409 reading assignments draw on 100 lessons, 220 adapted exercises and 89 written solutions or outlines. The 52 optional weekly tests reuse that week's questions. Exam hall also has a timed mode for each of the 41 past sets. Practice timing is one minute per question. Unresolved keys stay out of scores.
+The plan spreads the 5,350 preliminary questions over 365 days. There are 14–15 questions per day. The 41 historical test sets and 52 weekly revision tests draw on this bank. Separate practice pages cover written, technical and special papers. In **Papers**, the first MCQ set opens immediately. The **Written and technical** section displays the sources, status and answer confidence.
 
-The 51st special medical set has 200 prompts with Bangla explanations, 144 provisional scored answers and 56 held for review. Comparison and paper source details are available in the app. Dental coverage and official keys are incomplete.
+The archive currently includes 135 records, including 33 written archive transcripts and three additional specialty sets. Test years 31–34 have 33 added written transcriptions. Full coverage still depends on access to original exam papers and answer keys. The 51st medical set has 200 questions, the dental section 90 publicly available items, and the two 49th CSE and ICT sections have 96 questions each. They are practice copies with Bangla explanations. Some items remain ungraded. Official answer verification is incomplete. Items labelled as scans, transcriptions or solutions retain separate source links. The collection contains no guarantee of official approval.
 
-**Papers → লিখিত ও পদসংশ্লিষ্ট প্রশ্নপত্র → Install study pack** accepts a local `.bcspack` on the study site. The importer checks the complete file before caching the bank, 799 figures and 248 pages from 83 written papers, 15 technical papers and one special set. The debug build includes these files directly. Browser storage is local to the browser profile and site. Removing site data clears downloads and study progress. The repository contains the reader, the inventory, source references and study notes. The original third-party page images and personal builds stay outside the repository.
+**Offline access** starts automatically on the first online visit. There is no setup file to select. The study bank, questions, explanations, calendar, 799 figures and 269 paper pages load from the same site. Wait for the completion indicator that shows the number of papers and questions to confirm the browser has cached them. Interrupted downloads resume when you reconnect. Offline availability depends on the browser’s storage quota. The Android debug APK contains the complete archive.
 
 ## Practice studio
 
@@ -30,7 +30,7 @@ Bangla typography uses **Li Shohid Shafkat Samir Unicode**, copyright 2024 Lipig
 
 The [exam inventory](docs/coverage.csv) shows scoring and answer-review counts for each collected sitting. The library now has 100 lessons in 12 categories, including written responses and viva practice. Two of the new lessons draw on [article 7 of the Constitution](https://bdlaws.minlaw.gov.bd/act-367/section-24555.html) and [article 18 of the UN Charter](https://legal.un.org/repertory/art18.shtml).
 
-Wait for App cached and the question count, then tap Save figures offline and wait for the completion message. Add it to your home screen from a supported browser. Browser storage keeps bookmarks and notes local to this origin. Clearing site data removes them. The app sends no study answers to a server. GitHub Pages serves the static files.
+Annual preparation includes collected prelim, written and subject-specific materials. Answer source attribution and uncertainty flags appear under each section. Set a preparation deadline under **Goals**. Check the year dashboard for progress. The app tracks individual practice answers and highlights unfinished units.
 
 ## Build
 
@@ -38,11 +38,11 @@ Open this Gradle project in Android Studio with SDK 36 and use JDK 17 or newer. 
 
 ```sh
 node tests/check.cjs
-node tools/site.cjs  # core-only build
+node tools/site.cjs --study  # include the study archive
 ./gradlew :app:assembleRelease
 ```
 
-The unsigned release APK is built from the public content. App signing is up to the builder. A research-only debug variant can carry a separate local question pack. The public study preview uses the source publisher’s hosted archive directly. The repository excludes the raw research bundle and local progress. The study pack is intended for personal, non-commercial research. See the Credits screen for attribution and data terms. Use the release variant for the public pack.
+The linked site uses the archive and generated content manifest. Keep the source inputs and annotated sheets under the paths expected by the importer. Do not rebuild the full edition from incomplete inputs. Check the provenance of any added data and the answer sources before publishing.
 
 The Learn tab contains subject notes and practice prompts for written and oral preparation. Coverage is partial. Check the applicable [BPSC notice](https://bpsc.gov.bd/) for the rules for your specific sitting.
 

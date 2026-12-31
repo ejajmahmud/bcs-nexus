@@ -21,11 +21,7 @@ self.addEventListener('fetch',event=>{
   const r=event.request
   if(r.method!=='GET')return
   const url=new URL(r.url)
-  if(r.destination==='image' && url.href.startsWith(scoped('facsimiles/'))){
-    event.respondWith(caches.match(r).then(hit=>hit||Response.error()))
-    return
-  }
-  if(figures && r.destination==='image' && url.href.startsWith(figures)){
+  if(figures&&url.href.startsWith(scoped(figures))){
     event.respondWith(caches.match(r).then(hit=>hit||fetch(r)))
     return
   }

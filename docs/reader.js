@@ -13,6 +13,7 @@ const reasons = {
   conflict:'দুই প্রকাশকের উত্তরে অমিল রয়েছে।'
 }
 const reviewTags = q => externalReview.outcomes[q.id]?.[0]==='conflict'?[...q.flags,'conflict']:q.flags
+const rechecked=q=>sittings.rechecked[q.id]===q.k&&q.k>=0
 const scorable=q=>!reviewTags(q).length && q.k>=0 && externalReview.outcomes[q.id]?.[0]==='agree'
 const studyKey=q=>scorable(q)?'দুই উৎসে মিল':reviewTags(q).length?'পর্যালোচনা বাকি':'একটি উত্তরসূত্র'
 const bnLetters = ['ক','খ','গ','ঘ']
@@ -166,7 +167,7 @@ function examItem(route){
   const proof=externalReview.review[id]?.split('|')
   u.pinned=route
   u.place[pack]=id
-  const keyText=q.k<0?'উত্তর অনির্ধারিত':bnLetters[q.k]+' · '+escapeText(q.o[q.k])
+  const keyText=q.id==='24.91'?'প্রতিলিপির অঙ্কে সঠিক বিকল্প নেই। উৎসের ২৫৬ পেতে বর্গচিহ্নগুলো বাদ যায়।':q.k<0?'উত্তর অনির্ধারিত':bnLetters[q.k]+' · '+escapeText(q.o[q.k])
   return `
     ${pack.startsWith('daily')?command('daily:'+pack.slice(5),'← Day '+pack.slice(5)):''}
     <div class="between"><b>BCS ${q.y} · প্রশ্ন ${q.n}</b>
@@ -184,8 +185,9 @@ function examItem(route){
     <b>${selected<0?'উত্তর দেখেছেন':scorable(q)?selected===q.k?'সঠিক':'ভুল':'নম্বরের বাইরে'} · উৎসের উত্তর</b><p>${keyText}</p>
     ${status?.[0]==='conflict'?'<p>অন্য প্রকাশকের উত্তর · '+bnLetters[status[1]]+' · '+escapeText(q.o[status[1]])+'</p>':''}
     ${proof?'<aside class="reviewNote"><b>সম্পাদকীয় পুনর্বিবেচনা</b><p>'+escapeText(proof[0])+'</p></aside>':''}
+    ${rechecked(q)?'<aside class="reviewNote">সূত্র ধরে গণনা ও নির্বাচিত বিকল্প মিলিয়ে দেখা হয়েছে।</aside>':''}
     ${q.bn?'<h3>বাংলায় বোঝা যাক</h3><p>'+escapeText(q.bn)+'</p>':''}
-    ${q.e?'<h3>সংগৃহীত ব্যাখ্যা</h3><p class="original">'+escapeText(q.e)+'</p>':''}
+    ${q.e&&!q.bn?'<h3>সংগৃহীত ব্যাখ্যা</h3><p class="original">'+escapeText(q.e)+'</p>':''}
     ${q.sol.map(file=>plate(file,'সমাধানের চিত্র')).join('')}</div>
     ${command('againPast','আবার চেষ্টা করুন')}` : command('choose:4','উত্তর না দিয়ে ব্যাখ্যা দেখুন')}
     <div class="between">

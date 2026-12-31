@@ -264,7 +264,7 @@ const flashBank=[...lessons,...questions.map(q=>({
 }))]
 // Spread each source across the entire course. The same slots work in the
 // smaller edition, even before the archive has finished downloading.
-const yearReadings = [lessons,flashBank.slice(lessons.length),sittings.written.map(([id,title,concept,example])=>({
+const yearReadings = [lessons,flashBank.slice(lessons.length),sittings.written.filter(([id])=>!examSources.get(id).transcript).map(([id,title,concept,example])=>({
   written:id,title,concept,example
 }))].flatMap(list=>list.map((card,i)=>({card,position:i/list.length})))
   .sort((a,b)=>a.position-b.position).map(x=>x.card)
@@ -300,7 +300,7 @@ function annual(){
   const d=focusDay(),u=yearState()
   return courseCover(d)+`<div class="paper"><div class="between"><b>Your year</b>${Object.keys(u.complete).length} / 365</div>
   ${bar(Object.keys(u.complete).length,365)}
-  <p>${lessons.length} lessons · ${questions.length} adapted exercises · ${sittings.written.length} written solutions and outlines · ${numberText(papers.length)} past MCQs</p>
+  <p>${lessons.length} lessons · ${questions.length} adapted exercises · ${sittings.written.filter(([id])=>!examSources.get(id).transcript).length} written solutions and outlines · ${numberText(papers.length)} past MCQs</p>
   ${row('exams','clock','Exam calendar','52 weekly tests · '+pastBank.exams.length+' past sets')}</div>
   ${Array.from({length:53},(_,w)=>{
     const start=w*7+1,end=Math.min(start+6,365)
@@ -328,11 +328,12 @@ function daily(id){
       ${c.written?command('sheet:'+c.written,'প্রশ্নপত্র'):command(c.exercise?'one:'+c.exercise:'lesson:'+c.id,c.exercise?'নিজে চেষ্টা করুন':'পুরো পাঠ খুলুন')}</section>`
     }).join('')}
     <h2>Past questions</h2>
-    ${next?row('item:'+next.id+'~daily'+d,'target','Day '+d+' · Practice',seen+' / '+batch.length+' answered'):row('shelf','files','Install study pack','Past questions unavailable')}
+    ${next?row('item:'+next.id+'~daily'+d,'target','Day '+d+' · Practice',seen+' / '+batch.length+' answered'):row('shelf','files','Archive pending','Connect to resume the automatic download')}
     ${u.complete[d]?'<p class="paper">✓ Day completed</p>'+(d<365?action('daily:'+(d+1),'Continue to day '+(d+1)):row('annual','award','365 days','Review your progress')):
       ready?action('finishday:'+d,'Complete day '+d):'<p>পড়া শেষ করে প্রতিটি প্রশ্নের একটি করে উত্তর দিন।</p>'}
     <h2>Review & extension</h2>
-    ${d<=200?row('q51:'+d,'files','৫১তম বিশেষ · প্রশ্ন '+bnCount(d),'মেডিকেল সায়েন্স · বাংলা ব্যাখ্যা'):''}
+    ${sittings.written.slice(-21).filter((_,i)=>d===2+i*17).map(([id,title])=>row('worked:'+id,'book-open','লিখিত অনুশীলন',escapeText(title))).join('')}
+    ${d>=201&&d<=290?row('part:51-dental~'+(d-200),'files','৫১তম বিশেষ · ডেন্টাল','প্রশ্ন '+bnCount(d-200)+' · ব্যাখ্যা'):d<=200?row('q51:'+d,'files','৫১তম বিশেষ · প্রশ্ন '+bnCount(d),'মেডিকেল সায়েন্স · বাংলা ব্যাখ্যা'):''}
     ${[1,7,30].filter(gap=>d>gap).map(gap=>row('daily:'+(d-gap),'refresh-cw','Recall day '+(d-gap),escapeText(readingsFor(d-gap)[0].title))).join('')}
     ${d%7===0?row('brief:w'+d/7,'clock','Week '+d/7+' test','Timed review · optional'):''}
     <div class="between">${d>1?command('daily:'+(d-1),'← Previous'):''}${d<365?command('daily:'+(d+1),'Next day →'):''}</div>`
@@ -345,7 +346,7 @@ function testSet(code){
 function exams(){
   const completed=yearState().tests
   const entry=(code,label)=>row('brief:'+code,completed[code]?'award':'clock',label,testSet(code).length+' MCQs'+(completed[code]?' · '+completed[code]:''))
-  return '<h1>Exam calendar</h1>'+(!papers.length?row('shelf','files','Study pack required','Load the archive for timed tests'):
+  return '<h1>Exam calendar</h1>'+(!papers.length?row('shelf','files','Archive still loading','Load the archive for timed tests'):
     (state.mock&&!state.mock.finished?action('testing','Resume active exam'):'')+
     '<h2>Full past sets</h2>'+pastBank.exams.slice().reverse().map(e=>entry('y'+e.y,'BCS '+e.y+' · '+paperName(String(e.y)))).join('')+
     '<h2>Weekly revision</h2>'+Array.from({length:52},(_,i)=>entry('w'+(i+1),'Week '+(i+1))).join(''))
@@ -563,23 +564,35 @@ function find(){
   const has = value => languageDigits(value).toLowerCase().normalize('NFC').includes(normalized)
   const cycle = normalized.replace(/^(bcs|বিসিএস)\s*/,'').replace(/(তম|th|st|nd|rd)?\s*(বিসিএস|bcs)?$/,'').trim()
   if(/^\d+$/.test(cycle) && Number(cycle)>=1 && Number(cycle)<=51){
-    if(Number(cycle)===51){matches.innerHTML=row('special51','files','BCS 51 · Medical Science','200 MCQs')+row('year:51','pen-tool','Adapted drills','Separate practice');return}
-    if(pastBank.records.length && Number(cycle)>=10 && Number(cycle)<=50){matches.innerHTML=archiveRow('y'+cycle);return}
+    if(Number(cycle)===51){matches.innerHTML=row('sheet:51-dental','target','BCS 51 · Dental','90 MCQs')+row('special51','files','BCS 51 · Medical Science','200 MCQs')+row('year:51','pen-tool','Adapted drills','Separate practice');return}
+    if(pastBank.records.length && Number(cycle)>=10 && Number(cycle)<=50){matches.innerHTML=archiveRow('y'+cycle)+(cycleNames.includes(Number(cycle))?row('shelf:all~'+cycle,'files','Written & specialist archive','BCS '+cycle):'');return}
+    if(cycleNames.includes(Number(cycle))){matches.innerHTML=row('shelf:all~'+cycle,'files','BCS '+cycle,'Available written and subject papers');return}
     matches.innerHTML = years.includes(cycle)?row('year:'+cycle,'files','BCS '+cycle,yearPack(cycle).length+' items'): '<p>এই পরীক্ষার প্রশ্ন এখনো সংগ্রহাধীন।</p>'
     return
   }
   const found = lessons.filter(l=>has([l.title,l.example,l.tip,l.concept,subjects[l.subject]].join(' ')))
+  const addedHits=sittings.exams.flatMap(e=>{
+    const hits=[]
+    if(has(e.subject+' '+e.cycle+' '+e.source)||e.transcript&&has(e.transcript))
+      hits.push(row('sheet:'+e.id,'files',escapeText(e.subject),'BCS '+e.cycle+' · '+escapeText(e.source)))
+    e.mcq?.forEach((q,i)=>{
+      if(has([q.stem,...q.choices,q.reason].join(' ')))hits.push(row('part:'+e.id+'~'+(i+1),'target',escapeText(q.stem),partName(e)+' · '+(i+1)))
+    })
+    return hits
+  })
+  const solutions=sittings.written.filter(r=>has(r.slice(1).join(' '))).slice(0,12).map(([id,title])=>
+    row('worked:'+id,'book-open',escapeText(title),'BCS '+examSources.get(id).cycle+' · বাংলা সমাধান')).join('')
   const specialHits=sittings.guide.filter(q=>[q.topic,q.prompt,...q.options,q.note,'51.'+q.no].some(has))
   const qs = questions.filter(q=>has([q.prompt,q.why,q.answer,subjects[q.subject],q.id].join(' ')))
   const archive=papers.filter(q=>has([q.p,...q.o,q.e,q.bn,archiveNames[q.s],subjectLabels[q.s],q.id].join(' ')))
-  matches.innerHTML = (specialHits.slice(0,20).map(x=>row('q51:'+x.no,'files',escapeText(x.topic),'BCS 51 · '+x.no)).join('')+found.slice(0,15).map(l=>row('lesson:'+l.id,'book-open',l.title,subjects[l.subject])).join('')+
+  matches.innerHTML = (solutions+addedHits.slice(0,20).join('')+specialHits.slice(0,20).map(x=>row('q51:'+x.no,'files',escapeText(x.topic),'BCS 51 · '+x.no)).join('')+found.slice(0,15).map(l=>row('lesson:'+l.id,'book-open',l.title,subjects[l.subject])).join('')+
     (archive.length?'<h2>Past questions · '+archive.length+'</h2>'+archive.slice(0,35).map(q=>examRow(q,'all')).join(''):'')+
     qs.slice(0,30).map(optionRow).join(''))||'<p>কিছু পাওয়া যায়নি। অন্য শব্দ লিখুন।</p>'
 }
 function stage(subject){
   const qs = group(subject)
   return `<h1>${subjects[subject]}</h1>
-    ${subject===subjectOrder[10]?row('shelf:written','files','Written archive','83 common papers')+row('shelf:technical','library','Technical subjects','15 subject papers')+row('worked','book-open','Worked answers',sittings.written.length+' sample responses'):''}
+    ${subject===subjectOrder[10]?row('shelf:written','files','Written archive',examCount('written')+' papers and transcripts')+row('shelf:technical','library','Technical subjects',examCount('technical')+' subject papers')+row('worked','book-open','Worked answers',sittings.written.length+' sample responses'):''}
     ${indexes['s'+subject]?.length?row('topics:'+subject,'list-checks','Topic drills','Past questions grouped by keyword'):''}
     ${row('deck:'+subject,'library','Flashcards',flashBank.filter(l=>l.subject===subject).length+' cards')}
     ${indexes['s'+subject]?.length?archiveRow('s'+subject):''}
@@ -746,7 +759,7 @@ function render(restore=0){
   if(state.mock&&!state.mock.finished&&Date.now()>=state.mock.end)finishTest()
   document.body.dataset.tab=name
   header(root?name==='home'?'BCS Nexus':tabs[name][1]:'BCS Nexus',root)
-  const screens = {annual,daily,exams,brief,shelf,sheet,worked,special51,comparison51,q51,topics,practice,bookmarks,reviewdesk,decks,recall,mock,testing,results,home,plan:goalsPage,badges:awardsPage,library,years:archiveIndex,adapted,catalog:archiveCatalog,paper:examPage,item:examItem,credits:creditPage,stage,lesson:note,week,stats,about,quiz,score,resume,
+  const screens = {part,annual,daily,exams,brief,shelf,sheet,worked,special51,comparison51,q51,topics,practice,bookmarks,reviewdesk,decks,recall,mock,testing,results,home,plan:goalsPage,badges:awardsPage,library,years:archiveIndex,adapted,catalog:archiveCatalog,paper:examPage,item:examItem,credits:creditPage,stage,lesson:note,week,stats,about,quiz,score,resume,
     saved:()=>list('Saved questions',savedPack(),'saved'),
     wrong:()=>list('Review mistakes',wrong(),'wrong'),
     year:y=>list(y+' BCS',yearPack(y),'year:'+y)}
@@ -803,6 +816,7 @@ document.addEventListener('click',event=>{
   const session=state.session
   if(op==='expand'){button.classList.toggle('zoom');return}
   if(annualAction(op,id,extra))return
+  if(partAction(op,id,extra))return
   if(sittingAction(op,id,extra))return
   if(studioAction(op,id,extra))return
   if(paperAction(op,id,extra))return

@@ -1,49 +1,107 @@
-// Local study pack. The selected file is validated on-device without uploading it.
-const paperShelf='study-material-'+personalPack.id.slice(0,16)
-const sheetFiles=sittings.exams.flatMap(p=>p.pages)
-const paperURL=name=>new URL('facsimiles/'+name,location.href).href
-let ownPaperFiles=false
-async function hasStudyFile(){
-  try {return !!await (await caches.open(paperShelf)).match(paperURL('installed'))}
-  catch{return false}
+// All requests target the current Pages site. The archive is useful immediately
+// while the browser preloads exam figures and the original paper pages.
+const fileURL=path=>new URL('materials/'+path,location.href).href
+const mediaEntries=[...mediaIndex.pictures,...mediaIndex.sheets]
+const mediaByName=entries=>new Map(entries.map(([name,path])=>[name,fileURL(path)]))
+const plateHost=mediaByName(mediaIndex.pictures)
+const sheetHost=mediaByName(mediaIndex.sheets)
+globalThis.studyPhoto=file=>plateHost.get(file)
+globalThis.studySheet=file=>sheetHost.get(file)
+const bundleCache='nexus-materials-'+new URL('.',location.href).pathname
+const banner=document.getElementById('pack-status')
+const toast=document.getElementById('download-status')
+const imageProgress=document.getElementById('photos')
+const notify=message=>{toast.textContent=message}
+let saving=false,offlineIssue=false
+async function studyCache(){
+  try{return await caches.open(bundleCache)}catch{return null}
 }
-async function installStudyFile(input){
-  const file=input.files?.[0]
-  if(!file)return
-  const message=document.querySelector('#installStatus')
-  const print=s=>{if(message?.isConnected)message.textContent=s}
-  input.disabled=true
-  const sizes=personalPack.bytes
+async function checkSHA(response,expected){
+  const hash=await crypto.subtle.digest('SHA-256',await response.arrayBuffer())
+  return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')===expected
+}
+async function loadResource(url,expected){
+  const cache=await studyCache()
+  const cached=await cache?.match(url)
+  if(cached&&await checkSHA(cached.clone(),expected))return cached
+  const stop=new AbortController()
+  const timeout=setTimeout(()=>stop.abort(),45000)
   try {
-    if(file.size!==sizes.reduce((a,b)=>a+b,0) || !await checkSHA(new Response(file),personalPack.id)){
-      throw Error('এই সংস্করণের সঙ্গে ফাইল মিলছে না। BCS-Nexus.bcspack ফাইলটি বেছে নিন।')
+    const res=await fetch(url,{cache:'no-store',credentials:'omit',signal:stop.signal})
+    if(!res.ok||!await checkSHA(res.clone(),expected))throw Error('Source unavailable or invalid hash')
+    if(cache){
+      try{await cache.put(url,res.clone())}catch{offlineIssue=true}
     }
-    const pages=await caches.open(paperShelf)
-    const store=await studyCache()
-    if(!store)throw Error('এই ব্রাউজারে অফলাইন স্টোরেজ পাওয়া যায়নি।')
-    const entries=[[server+'bcs_preliminary_question_bank.json',store,'application/json'],
-      ...Array.from(plateHost.values()).map(url=>[url,store,url.endsWith('.png')?'image/png':'image/jpeg']),
-      ...sheetFiles.map(p=>[paperURL(p.name),pages,'image/webp'])]
-    if(entries.length!==sizes.length)throw Error('এই সংস্করণের ইনভেন্টরি আলাদা।')
-    let offset=0
-    await pages.delete(paperURL('installed'))
-    for(let i=0;i<entries.length;i+=5){
-      await Promise.all(entries.slice(i,i+5).map(([url,cache,type],n)=>{
-        const start=offset
-        offset+=sizes[i+n]
-        return cache.put(url,new Response(file.slice(start,offset,type),{headers:{'Content-Type':type}}))
-      }))
-      print('সংরক্ষিত · '+Math.min(entries.length,i+5)+' / '+entries.length)
-    }
-    if(offset!==file.size)throw Error('প্যাক অসম্পূর্ণ।')
-    await pages.put(paperURL('installed'),new Response(personalPack.id))
-    if(!pastBank.records.length){location.reload();return}
-    ownPaperFiles=true
-    imageProgress.hidden=true
-    notify('সম্পূর্ণ অফলাইন সংগ্রহ প্রস্তুত')
-    render()
-  } catch(err) {
-    print('ফাইল রাখা যায়নি। '+err.message)
-  } finally {input.disabled=false;input.value=''}
+    return res
+  } finally {clearTimeout(timeout)}
 }
-document.addEventListener('change',e=>{if(e.target.id==='localStudyFile')installStudyFile(e.target)})
+function offlineStatus(message){
+  notify(message)
+  const box=document.querySelector('#autoDownload')
+  if(box)box.textContent=message
+}
+function studyStorageProblem(){
+  offlineStatus('অনলাইন পাঠ চালু আছে। অফলাইনের জন্য ব্রাউজারে স্থান খালি করে আবার চেষ্টা করুন।')
+  imageProgress.textContent='Retry offline save'
+  imageProgress.hidden=false
+}
+async function downloadAll(){
+  if(saving)return
+  saving=true
+  imageProgress.hidden=true
+  offlineIssue=false
+  try{
+    const bucket=await studyCache()
+    if(!bucket)return studyStorageProblem()
+    const bankURL=fileURL(mediaIndex.bank[0])
+    const cached=new Set((await bucket.keys()).map(r=>r.url))
+    if(!cached.has(bankURL)||!pastBank.records.length){
+      offlineStatus('প্রশ্নভান্ডার সংরক্ষণ অসম্পূর্ণ। অনলাইনে আবার খুলুন।')
+      imageProgress.hidden=false
+      imageProgress.textContent='Reload archive'
+      imageProgress.onclick=()=>location.reload()
+      return
+    }
+    const missing=mediaEntries.filter(([,path])=>!cached.has(fileURL(path)))
+    let saved=mediaEntries.length-missing.length,failed=0
+    const report=()=>offlineStatus('অফলাইনে সংরক্ষণ · '+saved+' / '+mediaEntries.length+' চিত্র ও পৃষ্ঠা')
+    if(missing.length)report()
+    async function next(){
+      while(missing.length&&failed<8&&!offlineIssue){
+        const [,path,digest]=missing.shift()
+        try{
+          await loadResource(fileURL(path),digest)
+          if(!offlineIssue)saved++
+          if(saved%5===0)report()
+        }catch{failed++}
+      }
+    }
+    await Promise.all(Array.from({length:6},next))
+    if(offlineIssue)return studyStorageProblem()
+    if(saved<mediaEntries.length){
+      offlineStatus('সংরক্ষণ বাকি · '+(mediaEntries.length-saved)+' চিত্র ও পৃষ্ঠা। সংযোগ ফিরলে আবার শুরু হবে।')
+      imageProgress.hidden=false
+      imageProgress.textContent='Retry download'
+      return
+    }
+    const complete=new Set((await bucket.keys()).map(r=>r.url))
+    if(!complete.has(bankURL)||!mediaEntries.every(([,path])=>complete.has(fileURL(path))))return studyStorageProblem()
+    if(!navigator.serviceWorker?.controller){
+      offlineStatus('প্রশ্ন ও সব ছবি সংরক্ষিত। অফলাইনে খুলতে অ্যাপ ক্যাশ প্রস্তুত হওয়া প্রয়োজন।')
+      return
+    }
+    offlineStatus('সম্পূর্ণ অফলাইন · '+pastBank.records.length+' প্রশ্ন · '+plateHost.size+' চিত্র · '+sheetHost.size+' পৃষ্ঠা')
+    const active=new Set([bankURL,...mediaEntries.map(([,path])=>fileURL(path))])
+    for(const url of complete)if(!active.has(url)&&url.startsWith(fileURL('')))await bucket.delete(url)
+  } catch{studyStorageProblem()}
+  finally{saving=false}
+}
+function autoSave(){
+  imageProgress.onclick=downloadAll
+  window.addEventListener('online',downloadAll)
+  navigator.serviceWorker?.addEventListener('controllerchange',downloadAll)
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&imageProgress.hidden===false)downloadAll()
+  })
+  return downloadAll()
+}

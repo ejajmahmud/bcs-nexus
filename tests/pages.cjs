@@ -12,14 +12,21 @@ w.HTMLElement.prototype.scrollIntoView=()=>{}
 w.addEventListener('error',e=>{errors.push(e.message);console.error(e.message.slice(0,85))})
 const button=act=>doc.querySelector('[data-action="'+act+'"]')
 const click=act=>{assert(button(act),act);button(act).click()}
-const src=fs.readFileSync('build/study-input.json')
+const inventory=require('node:vm').runInNewContext(read('study-pack.js')+';mediaIndex')
 const recorded=new Map()
 const store={match:async url=>recorded.get(url)?.clone(),put:async(url,v)=>recorded.set(url,v),keys:async()=>Array.from(recorded.keys(),url=>({url}))}
 w.caches={open:async()=>store}
 Object.defineProperty(w.crypto,'subtle',{value:webcrypto.subtle})
+const mediaRoot=new URL('materials/',w.location.href).href
+const requests=[]
+const corrupted=mediaRoot+inventory.sheets.at(-1)[1]
+let bad=true
+w.navigator.serviceWorker={controller:{},addEventListener(){}}
 w.fetch=async url=>{
-  assert(url.startsWith('https://raw.githubusercontent.com/'))
-  return new Response(src)
+  assert(url.startsWith(mediaRoot),url)
+  requests.push(url)
+  if(bad&&url===corrupted)return new Response('broken')
+  return new Response(fs.readFileSync('docs/materials/'+url.slice(mediaRoot.length)))
 }
 const scripts=[...read('index.html').matchAll(/src="([^"]+.js)"/g)].map(m=>m[1]).filter(x=>x!=='offline.js'&&x!=='sittings-ui.js')
 const insertion=doc.head.appendChild.bind(doc.head)
@@ -36,32 +43,27 @@ async function test(){
   const execute='function renderRuntime(){window.renderNow=true;}'
   const app=['sittings-ui.js','reader.js','plan.js','app.js'].map(read).join('\n')
   w.eval(initial.replace(/function renderRuntime\(\)\{[\s\S]+?\n\}/,execute)+
-    '\nwindow.loadPersonal=installStudyFile;window.hasStudyFile=hasStudyFile;window.goStudy=()=>{'+app+'\n;return {readingsFor,practiceFor,yearState,testSet,scorable,papers,localDayNumber,currentStreak,progressModel,studyLog,go,dayAt,activities,dayKey,state}}')
+    '\nwindow.downloadEverything=downloadAll;window.goStudy=()=>{'+app+'\n;return {readingsFor,practiceFor,yearState,testSet,scorable,papers,localDayNumber,currentStreak,progressModel,studyLog,go,dayAt,activities,dayKey,state}}')
   await w.ready
+
   const t=w.goStudy()
-  w.render=()=>{w.installed=true}
-  const archive=fs.readdirSync('.').find(p=>p.endsWith('.bcspack'))
-  if(archive){
-    const initialCache=new Map(recorded)
-    const pack=new Blob([fs.readFileSync(archive)])
-    w.Response=Response
-    store.delete=async url=>recorded.delete(url)
-    await w.loadPersonal({files:[new Blob(['wrong pack'])]})
-    assert(!w.installed)
-    assert.equal(recorded.size,1)
-    const input={files:[pack]}
-    await w.loadPersonal(input)
-    assert(w.installed,'Reader refreshed with local study pack')
-    assert.equal(recorded.size,1049,'All 1,048 pack records plus the installation receipt')
-    assert(await w.hasStudyFile()) // recorded only after the final cache write
-    for(const [url,file] of recorded){
-      if(url.includes('/facsimiles/')&&!url.endsWith('/installed'))assert.equal(file.headers.get('Content-Type'),'image/webp')
-    }
-    recorded.clear()
-    for(const [url,record] of initialCache)recorded.set(url,record)
-  }
+  const expected=1+inventory.pictures.length+inventory.sheets.length
   assert.equal(t.papers.length,5350,doc.querySelector('#download-status').textContent)
-  assert.equal(recorded.size,1)
+  assert.equal(inventory.pictures.length,799)
+  assert.equal(recorded.size,expected-1)
+  assert(!recorded.has(corrupted))
+  assert(!doc.querySelector('#photos').hidden)
+  bad=false
+  await w.downloadEverything()
+  assert.equal(requests.length,expected+1)
+  assert.equal(recorded.size,expected)
+  assert(doc.querySelector('#photos').hidden)
+  assert(doc.querySelector('#download-status').textContent.includes('সম্পূর্ণ অফলাইন'))
+  const savedFetch=w.fetch
+  w.fetch=async()=>{throw Error('offline')}
+  await w.downloadEverything()
+  assert(doc.querySelector('#photos').hidden)
+  w.fetch=savedFetch
   const figure=t.papers.find(q=>q.img.length)
   const imageURL=w.studyPhoto(figure.img[0])
   let listener
@@ -174,7 +176,39 @@ async function test(){
   click('step51:5')
   click('home')
   click('shelf')
-  assert.equal(doc.querySelectorAll('[data-action^="sheet:"]').length,99)
+  assert.equal(doc.querySelectorAll('[data-action^="sheet:"]').length,135)
+  click('sheet:51-dental')
+  assert.equal(doc.querySelectorAll('[data-action^="part:"]').length,91)
+  click('part:51-dental~1')
+  click('partpick:51-dental:1')
+  assert(doc.body.textContent.includes('০.০৫%'))
+  assert.equal(t.state.sectionResponses['51-dental'].picks[1],1)
+  click('partstep:51-dental:2')
+  click('partshow:51-dental')
+  assert(doc.querySelector('[role=status].explain'))
+  t.go('sheet:49-cse')
+  click('part:49-cse~15')
+  click('partpick:49-cse:1')
+  assert(doc.body.textContent.includes('স্কোরের বাইরে'))
+  t.go('sheet:49-ict')
+  click('part:49-ict~1')
+  click('partpick:49-ict:0')
+  assert(doc.body.textContent.includes('১২৮ বিট'))
+  t.go('sheet:w31-1')
+  assert.equal(doc.querySelectorAll('img').length,2)
+  assert(doc.querySelector('img').src.startsWith(mediaRoot))
+  click('worked:w31-1')
+  assert.equal(doc.querySelectorAll('details').length,7)
+  t.go('home')
+  const additionalSearch=doc.querySelector('#search')
+  for(const [term,target] of [['৩১','shelf:all~31'],['49','shelf:all~49'],['৫১','sheet:51-dental'],['ডেন্টাল','sheet:51-dental']]){
+    additionalSearch.value=term
+    additionalSearch.dispatchEvent(new w.Event('input',{bubbles:true}))
+    assert(button(target),target)
+  }
+  additionalSearch.value=''
+  additionalSearch.dispatchEvent(new w.Event('input',{bubbles:true}))
+  t.go('shelf')
   click('sheet:T45-6')
   click('worked:T45-6')
   assert.equal(doc.querySelectorAll('details').length,28)
@@ -185,7 +219,7 @@ async function test(){
   click('home')
   click('shelf')
   click('pickkind:written')
-  assert.equal(doc.querySelectorAll('[data-action^="sheet:"]').length,83)
+  assert.equal(doc.querySelectorAll('[data-action^="sheet:"]').length,116)
   click('home')
   click('annual')
   const days=Array.from({length:365},(_,i)=>i+1)
@@ -220,6 +254,17 @@ async function test(){
   click('submitmock')
   assert.equal(t.state.mock.total,t.testSet('w1').filter(t.scorable).length)
   assert(t.yearState().tests.w1)
+  t.go('q51:185')
+  click('reveal51:185')
+  assert(doc.body.textContent.includes('কেরানি'))
+  assert(doc.querySelector('.reviewNote'))
+  t.go('q51:180')
+  click('reveal51:180')
+  assert(doc.body.textContent.includes('উত্তরে অমিল'))
+  t.go('sheet:51-dental')
+  assert.equal(t.state.sectionResponses['51-dental'].picks[1],1)
+  const identities=[...doc.querySelectorAll('[data-action^="part:"]')].map(b=>b.dataset.action)
+  assert.equal(new Set(identities).size,90)
   assert.equal(errors.length,0)
   console.log('PASS: timed tests, expiry, scoring, flashcards, topic filters, global search, full web pack, date goal, pace, streak, award, resume and conflict disclosure')
   w.close()

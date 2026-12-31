@@ -439,3 +439,35 @@ button.annualCover{width:100%;position:relative;display:flex;flex-direction:colu
  [data-tab=daily] .solution[open] p{animation:readIn .3s ease-out}
  @keyframes readIn{from{opacity:0;transform:translateY(5px)}}
 }
+.examReading p{font-size:18px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.numberBoard{display:grid;grid-template-columns:repeat(auto-fit,minmax(47px,1fr));gap:8px;margin-top:18px}
+.numberBoard button{border:1px solid #ded7f2;border-radius:14px;min-height:52px;color:#34264c;background:white;font-size:18px}
+.numberBoard small{margin-left:3px}
+.numberBoard button[data-mark="✓"]{background:#dff6ec;color:#146646}
+.numberBoard button[data-mark="×"]{background:#ffebec;color:#953048}
+.numberBoard button[data-mark="?"]{background:#fff1dc;color:#81531e}
+[data-tab=part] .original,[data-tab=part] button.option{overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.6}
+[data-tab=part] .explain p,[data-tab=sheet] p{line-height:1.72}
+.answerSources{overflow-wrap:anywhere}
+.answerSources code{font-size:12px;white-space:pre-wrap;word-break:break-all}
+.inventoryNote{margin:14px 0 20px;padding:16px 18px;border-radius:18px;background:#fff2dd;color:#694319}
+.inventoryNote summary,.answerSources summary{cursor:pointer;font-weight:700;font-size:16px}
+.answerAudit{margin:22px 0 18px;border:1px solid #ded7f5;border-radius:24px;background:linear-gradient(132deg,#f7f1ff,#fff);padding:18px;line-height:1.6}
+.answerAudit header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;min-height:0;margin:0 0 12px}
+.answerAudit header b{font-size:21px}
+.answerAudit small{font-size:13px;color:#5f547c}
+.reviewCells{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.reviewCells>div{display:grid;align-content:start;gap:4px;background:#fff;border-radius:15px;padding:12px}
+.reviewCells b{font-size:21px;color:#6a36c9}
+.answerAudit .row{margin:0}
+.reviewNote{padding:10px 12px;background:#f3efff;border-radius:13px;margin-top:12px;font-size:15px;line-height:1.7}
+[data-tab=part] button.option b{display:block;text-align:left}
+[data-tab=part] .option.selected{background:#efe6ff;color:#673fb8}
+[data-tab=part] .option:disabled{opacity:1}
+@media(max-width:440px){
+ .answerAudit{padding:14px}
+ .reviewCells{gap:6px}
+ .reviewCells>div{padding:9px}
+ .reviewCells b{font-size:18px}
+ .reviewCells small{font-size:12px}
+}
